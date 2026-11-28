@@ -2,7 +2,10 @@ import 'package:avara_astrology_trial/screens/astrologers_screen.dart';
 import 'package:avara_astrology_trial/screens/astrology_chat_screen.dart';
 import 'package:avara_astrology_trial/screens/explore_topics_screen.dart';
 import 'package:avara_astrology_trial/services/app_language_service.dart';
+import 'package:avara_astrology_trial/services/astrology_chart_helper.dart';
+import 'package:avara_astrology_trial/services/birth_profile_manager.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
+import 'package:avara_astrology_trial/widgets/astrology_birth_survey_modal.dart';
 import 'package:avara_astrology_trial/widgets/avara_surface_card.dart';
 import 'package:avara_astrology_trial/widgets/creative_graphics.dart';
 import 'package:avara_astrology_trial/widgets/fact_popup.dart';
@@ -15,11 +18,124 @@ import 'package:flutter/material.dart';
 /// - **Ask a Question** → [AstrologyChatScreen] (Simple, relatable self-help Q&A)
 /// - **Explore Topics** → [ExploreTopicsScreen] (Interactive bubbles for Love, Education, Career — NO chatbot)
 /// - **Talk to an Astrologer** → [AstrologersScreen] (🔒 Locked VIP Consultation Feature)
-class AstrologyHubScreen extends StatelessWidget {
-  const AstrologyHubScreen({super.key, this.apiKey = ''});
+class AstrologyHubScreen extends StatefulWidget {
+  const AstrologyHubScreen({
+    super.key,
+    this.apiKey = '',
+    this.isActive = true,
+  });
 
   /// Google AI Studio key forwarded to [AstrologyChatScreen].
   final String apiKey;
+
+  /// Whether this screen is currently visible/active (used by IndexedStack tabs
+  /// so the first-time birth survey only opens when entering the Astrology tab).
+  final bool isActive;
+
+  @override
+  State<AstrologyHubScreen> createState() => _AstrologyHubScreenState();
+}
+
+class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
+  bool _surveyPromptedThisSession = false;
+  bool _checkingProfile = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkFirstTimeBirthSurvey();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AstrologyHubScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _checkFirstTimeBirthSurvey();
+      });
+    }
+  }
+
+  Future<void> _checkFirstTimeBirthSurvey() async {
+    if (!mounted || _checkingProfile) return;
+    _checkingProfile = true;
+    try {
+      final stored = await BirthProfileManager.instance.loadBirthDetails();
+      if (!mounted) return;
+
+      if (stored != null) {
+        if (BirthProfileManager.instance.cachedChart == null) {
+          try {
+            final chart = await AstrologyChartHelper.calculateFromStored(stored);
+            if (chart != null) {
+              await BirthProfileManager.instance.saveBirthDetails(
+                birthDate: stored['birth_date']!,
+                birthTime: stored['birth_time'] ?? '',
+                birthPlace: stored['birth_place']!,
+                chartJson: chart,
+              );
+            }
+          } catch (_) {}
+        }
+        if (mounted) setState(() {});
+        return;
+      }
+
+      final completed =
+          await BirthProfileManager.instance.isAstrologySurveyCompleted();
+      if (!mounted) return;
+
+      if (!completed && !_surveyPromptedThisSession) {
+        _surveyPromptedThisSession = true;
+        await AstrologyBirthSurveyModal.show(
+          context,
+          onCompleted: () {
+            if (mounted) setState(() {});
+          },
+        );
+      }
+    } finally {
+      _checkingProfile = false;
+    }
+  }
+
+  void _openBirthSurvey() {
+    AstrologyBirthSurveyModal.show(
+      context,
+      onCompleted: () {
+        if (mounted) setState(() {});
+      },
+    );
+  }
+
+  Future<void> _onAskQuestionTap() async {
+    await BirthProfileManager.instance.loadBirthDetails();
+    if (!mounted) return;
+
+    if (!BirthProfileManager.instance.hasBirthDetails) {
+      await AstrologyBirthSurveyModal.show(
+        context,
+        onCompleted: () {
+          if (mounted) setState(() {});
+        },
+      );
+      if (!mounted) return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AstrologyChatScreen(
+          apiKey: widget.apiKey,
+          chartJson: BirthProfileManager.instance.cachedChart,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
 
   void _showLockedAstrologerDialog(BuildContext context) {
     showModalBottomSheet<void>(
@@ -194,6 +310,10 @@ class AstrologyHubScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
+            // Birth Profile Survey Status Banner (allows viewing/updating saved details anytime)
+            _buildBirthProfileStatusCard(),
+            const SizedBox(height: 16),
+
             // Navigation tiles
             _HubTile(
               icon: Icons.auto_awesome,
@@ -201,11 +321,7 @@ class AstrologyHubScreen extends StatelessWidget {
               iconBg: AppColors.lightBlue,
               label: 'Ask a Question (Everyday Guidance)',
               subtitle: 'Relatable life questions with instant explanations',
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => AstrologyChatScreen(apiKey: apiKey),
-                ),
-              ),
+              onTap: _onAskQuestionTap,
             ),
             const SizedBox(height: 12),
 
@@ -280,6 +396,85 @@ class AstrologyHubScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBirthProfileStatusCard() {
+    final mgr = BirthProfileManager.instance;
+    final hasDetails = mgr.hasBirthDetails;
+    final subtitleText = hasDetails
+        ? '${mgr.cachedDate} • ${mgr.hasExactTime ? mgr.cachedTime : "Approx. noon"} • ${mgr.cachedPlace}'
+        : 'Add your birth details once so the chatbot answers instantly';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: hasDetails
+            ? AppColors.lavender.withValues(alpha: 0.55)
+            : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: hasDetails
+              ? AppColors.violet.withValues(alpha: 0.4)
+              : AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: (hasDetails ? AppColors.violet : AppColors.blue)
+                  .withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              hasDetails ? Icons.verified_user_rounded : Icons.cake_outlined,
+              color: hasDetails ? AppColors.violet : AppColors.blue,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hasDetails
+                      ? 'Birth Profile Saved (Active)'
+                      : 'Complete Birth Profile Survey',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: AppColors.deepNavy,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitleText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _openBirthSurvey,
+            child: Text(
+              hasDetails ? 'Edit' : 'Set Up',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: hasDetails ? AppColors.violet : AppColors.blue,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

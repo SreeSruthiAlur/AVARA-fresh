@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:avara_astrology_trial/services/age_profile_service.dart';
+import 'package:avara_astrology_trial/services/astrology_chart_helper.dart';
 import 'package:avara_astrology_trial/services/astrology_intent_classifier.dart';
 import 'package:avara_astrology_trial/services/avara_geocoder.dart';
 import 'package:avara_astrology_trial/services/birth_details_parser.dart';
@@ -271,24 +272,39 @@ class AIAstrologyService {
     return _buildChartIntroResponse(chart, langMode);
   }
 
+  /// Ensures any saved birth details / cached chart in [BirthProfileManager]
+  /// are loaded into memory before handling queries.
+  Future<void> _ensureChartLoadedFromProfile() async {
+    if (_chartJson != null) return;
+    final stored = await BirthProfileManager.instance.loadBirthDetails();
+    if (stored != null) {
+      if (BirthProfileManager.instance.cachedChart != null) {
+        _chartJson = BirthProfileManager.instance.cachedChart;
+        _hasBirthTime = (stored['birth_time'] ?? '').isNotEmpty;
+      } else {
+        if (_chartGenerator != null) {
+          await _recalculateFromStored(stored);
+        }
+        if (_chartJson == null) {
+          final fallback =
+              AstrologyChartHelper.buildPureDartChartFromStored(stored);
+          if (fallback != null) {
+            _chartJson = fallback;
+            _hasBirthTime = (stored['birth_time'] ?? '').isNotEmpty;
+            BirthProfileManager.instance.setChart(fallback);
+          }
+        }
+      }
+    }
+  }
+
   /// Handles personal astrology questions (Moon sign, Lagna, Nakshatra, Houses, Mahadasha, etc.)
   Future<String> _handlePersonalAstrologyQuery({
     required String userPrompt,
     required AvaraLanguageMode langMode,
   }) async {
-    // 1. Check if chart is already in memory
-    if (_chartJson == null) {
-      // 2. Check if stored in BirthProfileManager / SharedPreferences
-      final stored = await BirthProfileManager.instance.loadBirthDetails();
-      if (stored != null) {
-        if (BirthProfileManager.instance.cachedChart != null) {
-          _chartJson = BirthProfileManager.instance.cachedChart;
-          _hasBirthTime = (stored['birth_time'] ?? '').isNotEmpty;
-        } else if (_chartGenerator != null) {
-          await _recalculateFromStored(stored);
-        }
-      }
-    }
+    // 1 & 2. Ensure chart is loaded from memory, local storage, or backend profile
+    await _ensureChartLoadedFromProfile();
 
     // 3. If chart is STILL not available, prompt user for DOB, TOB, POB
     if (_chartJson == null) {
@@ -318,6 +334,7 @@ class AIAstrologyService {
     required String userPrompt,
     required AvaraLanguageMode langMode,
   }) async {
+    await _ensureChartLoadedFromProfile();
     final systemPrompt = _buildSystemPrompt(
       languageMode: langMode,
       chartData: _chartJson, // optional context if chart is already loaded
@@ -715,7 +732,12 @@ class AIAstrologyService {
 
       _chartJson = chart;
       _hasBirthTime = timeStr.isNotEmpty;
-      BirthProfileManager.instance.setChart(chart);
+      await BirthProfileManager.instance.saveBirthDetails(
+        birthDate: dateStr,
+        birthTime: timeStr,
+        birthPlace: placeStr,
+        chartJson: chart,
+      );
     } catch (_) {}
   }
 
