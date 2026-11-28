@@ -29,9 +29,15 @@ class _SurveyModalState extends State<SurveyModal> {
   int _currentStep = 0;
 
   AppLanguage _selectedLanguage = AppLanguageService.instance.currentLanguage;
-  AgeGroup _selectedAgeGroup = AgeGroup.adult;
-  String _selectedFocus = 'Inner Peace & Mental Calm';
-  String _selectedChallenge = 'Inconsistent Routine & Procrastination';
+  AgeGroup _selectedAgeGroup = AgeProfileService.instance.ageGroup;
+  late String _selectedFocus = AgeProfileService.instance
+      .getSurveyFocusOptions(AgeProfileService.instance.ageGroup)
+      .first
+      .title;
+  late String _selectedChallenge = AgeProfileService.instance
+      .getSurveyChallengeOptions(AgeProfileService.instance.ageGroup)
+      .first
+      .title;
   String _selectedStyle = 'Practical & Action-Oriented Steps';
 
   List<String> get _stepTitles => switch (_selectedLanguage) {

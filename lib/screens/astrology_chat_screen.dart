@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:avara_astrology_trial/services/age_profile_service.dart';
 import 'package:avara_astrology_trial/services/ai_astrology_service.dart';
 import 'package:avara_astrology_trial/services/app_language_service.dart';
+import 'package:avara_astrology_trial/services/astrology_chart_helper.dart';
 import 'package:avara_astrology_trial/services/birth_profile_manager.dart';
 import 'package:avara_astrology_trial/services/tts_service.dart';
 import 'package:avara_astrology_trial/telugu_kundali.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
+import 'package:avara_astrology_trial/widgets/astrology_birth_survey_modal.dart';
 import 'package:avara_astrology_trial/widgets/fact_popup.dart';
 import 'package:avara_astrology_trial/widgets/keyword_glossary_modal.dart';
 import 'package:avara_astrology_trial/widgets/language_selector_sheet.dart';
@@ -81,6 +83,8 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocusNode = FocusNode();
+  Future<void>? _profileLoadFuture;
+  bool _surveyCheckedInChat = false;
 
   // Suggestion chips dynamically tailored to user's age and language
   List<String> get _currentSuggestions =>
@@ -94,39 +98,48 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
       chartGenerator: _generateChart, // inject the sweph engine callback
     );
 
-    // If a chart was passed (chart-first mode), pre-load it so AVARA can
-    // answer personal questions immediately without asking for birth details.
-    if (widget.chartJson != null) {
-      _service.preloadChart(widget.chartJson!);
+    // If a chart was passed (or already cached from the Astrology Birth Survey),
+    // pre-load it immediately so AVARA answers personal questions without asking for birth details.
+    final preloadedChart =
+        widget.chartJson ?? BirthProfileManager.instance.cachedChart;
+    final hasExactTime = widget.chartJson != null
+        ? true
+        : (BirthProfileManager.instance.hasBirthDetails
+            ? BirthProfileManager.instance.hasExactTime
+            : true);
+
+    if (preloadedChart != null) {
+      _service.preloadChart(preloadedChart, hasExactTime: hasExactTime);
     } else {
-      _loadStoredProfileIfAvailable();
+      _profileLoadFuture = _loadStoredProfileIfAvailable();
     }
 
     // Dynamic greeting based on active language and whether chart is available
+    final hasChart = preloadedChart != null;
     final lang = AppLanguageService.instance.currentLanguage;
     String greeting;
     if (lang == AppLanguage.telugu) {
-      greeting = widget.chartJson != null
+      greeting = hasChart
           ? 'నమస్కారం 🙏 నేను AVARA, మీ జ్యోతిష ఇంటెలిజెన్స్ ఇంజిన్.\n\n'
             'మీ జన్మ కుండలి లోడ్ చేయబడింది. గ్రహ స్థానాలు, నక్షత్ర గుణాలు, లేదా దశా కాలాల గురించి అడగండి.'
           : 'నమస్కారం 🙏 నేను AVARA, మీ వేద జ్యోతిష మార్గదర్శిని. ఈ రోజు మీకు ఏ విధంగా మార్గదర్శనం చేయగలను?';
     } else if (lang == AppLanguage.tanglish) {
-      greeting = widget.chartJson != null
+      greeting = hasChart
           ? 'Namaskaram 🙏 Nenu AVARA, mee Jyotisha Intelligence engine.\n\n'
             'Mee Janma Kundali load ayyindi. Graha sthanalu, Nakshatra qualities, or life guidance gurinchi emaina adagandi.'
           : 'Namaskaram 🙏 Nenu AVARA, mee Vedic Astrology guide ni. Ee roju meeku ela guide cheyali?';
     } else if (lang == AppLanguage.malayalam) {
-      greeting = widget.chartJson != null
+      greeting = hasChart
           ? 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ ഇന്റലിജൻസ് സഹായി.\n\n'
             'നിങ്ങളുടെ ജനന ജാതകം ലോഡ് ചെയ്തിരിക്കുന്നു. ഗ്രഹനിലകൾ, നക്ഷത്ര ഫലങ്ങൾ, ദശാ കാലങ്ങൾ എന്നിവയെക്കുറിച്ച് എന്തും ചോദിക്കാം.'
           : 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ വഴികാട്ടി. ഇന്ന് നിങ്ങൾക്ക് എന്ത് മാർഗ്ഗനിർദ്ദേശമാണ് വേണ്ടത്?';
     } else if (lang == AppLanguage.manglish) {
-      greeting = widget.chartJson != null
+      greeting = hasChart
           ? 'Namaskaram 🙏 Njan AVARA, ningalude Vedic Jyothisha Intelligence sahayi aanu.\n\n'
             'Ningalude Janma Jathakam load cheythu. Grahanilakal, Nakshathra phalangal, or Dasha kaalangale patti enthum chodikkam.'
           : 'Namaskaram 🙏 Njan AVARA, ningalude Vedic Astrology vazhikaatti. Innu ningalkku enthanu ariyendathu?';
     } else {
-      greeting = widget.chartJson != null
+      greeting = hasChart
           ? 'Namaste 🙏  I am AVARA, your Jyotisha Intelligence engine.\n\n'
             'Your Janma Kundali has been loaded. Ask me anything — '
             'planetary positions, Nakshatra qualities, Dasha periods, or life guidance.'
@@ -148,11 +161,53 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
 
   Future<void> _loadStoredProfileIfAvailable() async {
     final stored = await BirthProfileManager.instance.loadBirthDetails();
-    if (stored != null && mounted) {
+    if (!mounted) return;
+
+    if (stored != null) {
+      final hasExactTime = (stored['birth_time'] ?? '').isNotEmpty;
       if (BirthProfileManager.instance.cachedChart != null) {
-        _service.preloadChart(BirthProfileManager.instance.cachedChart!);
+        _service.preloadChart(
+          BirthProfileManager.instance.cachedChart!,
+          hasExactTime: hasExactTime,
+        );
+      } else {
+        try {
+          final chart = await AstrologyChartHelper.calculateFromStored(stored);
+          if (chart != null) {
+            await BirthProfileManager.instance.saveBirthDetails(
+              birthDate: stored['birth_date']!,
+              birthTime: stored['birth_time'] ?? '',
+              birthPlace: stored['birth_place']!,
+              chartJson: chart,
+            );
+            if (mounted) {
+              _service.preloadChart(chart, hasExactTime: hasExactTime);
+            }
+          }
+        } catch (_) {}
       }
+      return;
     }
+
+    // If user jumped straight to chat without visiting the Astrology Hub first,
+    // prompt once with the Birth Profile survey so they aren't asked every turn.
+    final completed =
+        await BirthProfileManager.instance.isAstrologySurveyCompleted();
+    if (!mounted || completed || _surveyCheckedInChat) return;
+    _surveyCheckedInChat = true;
+    await AstrologyBirthSurveyModal.show(
+      context,
+      onCompleted: () {
+        if (!mounted) return;
+        final chart = BirthProfileManager.instance.cachedChart;
+        if (chart != null) {
+          _service.preloadChart(
+            chart,
+            hasExactTime: BirthProfileManager.instance.hasExactTime,
+          );
+        }
+      },
+    );
   }
 
   @override
@@ -181,6 +236,9 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
     _scrollToBottom();
 
     try {
+      if (_profileLoadFuture != null && _service.chartJson == null) {
+        await _profileLoadFuture;
+      }
       // sendMessage() handles pre-loaded chart injection and the full
       // function-calling loop (geocoding → sweph → model response) internally.
       final response = await _service.sendMessage(text);
@@ -232,16 +290,27 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
     required double hourUtc,
     required double lat,
     required double lon,
-  }) {
-    final calculator = TeluguKundaliCalculator(
-      ayanamsa: 1, // Lahiri — matches Birth Profile screen default
-      epheAssets: _kChatEpheAssets,
-      assetLoader: _ChatBundleAssetLoader(),
-      epheFilesPath: 'ephe_files',
-    );
-    return calculator.calculateFullKundali(
-      year, month, day, hourUtc, lat, lon,
-    );
+  }) async {
+    try {
+      final calculator = TeluguKundaliCalculator(
+        ayanamsa: 1, // Lahiri — matches Birth Profile screen default
+        epheAssets: _kChatEpheAssets,
+        assetLoader: _ChatBundleAssetLoader(),
+        epheFilesPath: 'ephe_files',
+      );
+      return await calculator.calculateFullKundali(
+        year, month, day, hourUtc, lat, lon,
+      );
+    } catch (_) {
+      return AstrologyChartHelper.buildPureDartChart(
+        year: year,
+        month: month,
+        day: day,
+        hourUtc: hourUtc,
+        lat: lat,
+        lon: lon,
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
