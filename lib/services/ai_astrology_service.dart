@@ -619,11 +619,12 @@ class AIAstrologyService {
       },
     ];
 
-    final maxTokens = wantsDetail ? 1100 : (isVoiceTwinMode ? 520 : 280);
+    final maxTokens = wantsDetail ? 2000 : 1200;
     final body = jsonEncode({
       'model': 'openai/gpt-oss-20b',
       'messages': messages,
       'temperature': 0.7,
+      'reasoning_effort': 'low',
       'max_tokens': maxTokens,
     });
 
