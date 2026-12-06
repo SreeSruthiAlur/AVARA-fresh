@@ -99,6 +99,82 @@ class AIAstrologyService {
   /// Expose the timing cache.
   Map<String, DerivedTimingWindow> get timingCache => _timingCache;
 
+  /// Optional native-script speech companion for the last response
+  /// (Telugu script when in Tanglish mode, Malayalam script when in Manglish mode).
+  String? _lastSpeechText;
+  String? get lastSpeechText => _lastSpeechText;
+
+  AvaraLanguageMode? _lastSpeechMode;
+  AvaraLanguageMode? get lastSpeechMode => _lastSpeechMode;
+
+  /// Returns true only when the user explicitly requests a long or detailed answer.
+  static bool wantsDetailedResponse(String prompt) {
+    final lower = prompt.toLowerCase();
+    const detailKeywords = [
+      'in detail',
+      'detailed',
+      'details',
+      'elaborate',
+      'deep dive',
+      'in depth',
+      'long answer',
+      'explain completely',
+      'full analysis',
+      'thorough',
+      'everything about',
+      'vivaramga',
+      'vistharamga',
+      'vistharamayi',
+      'vishadamayi',
+      'deerghamayi',
+      'వివరంగా',
+      'విశదంగా',
+      'വിശദമായി',
+      'ദീർഘമായി',
+    ];
+    return detailKeywords.any(lower.contains);
+  }
+
+  /// Extracts `[NATIVE_SPEECH]...[/NATIVE_SPEECH]` from model output, returning
+  /// `(cleanDisplayText, extractedSpeechText)`.
+  static (String, String?) extractNativeSpeech(String raw) {
+    final completePattern = RegExp(
+      r'\[NATIVE_SPEECH\]([\s\S]*?)\[/NATIVE_SPEECH\]',
+      caseSensitive: false,
+    );
+    final match = completePattern.firstMatch(raw);
+    if (match != null) {
+      final speech = match.group(1)?.trim();
+      final display = raw.replaceAll(completePattern, '').trim();
+      return (display, (speech != null && speech.isNotEmpty) ? speech : null);
+    }
+    final partialIdx = raw.toUpperCase().indexOf('[NATIVE_SPEECH]');
+    if (partialIdx != -1) {
+      final tail = raw.substring(partialIdx + '[NATIVE_SPEECH]'.length).trim();
+      final display = raw.substring(0, partialIdx).trim();
+      return (display, tail.isNotEmpty ? tail : null);
+    }
+    return (raw.trim(), null);
+  }
+
+  String _recordNativeSpeechTwin(
+    AvaraLanguageMode mode,
+    String Function(AvaraLanguageMode targetMode) builder,
+  ) {
+    final display = builder(mode);
+    if (mode == AvaraLanguageMode.tanglish) {
+      _lastSpeechMode = AvaraLanguageMode.telugu;
+      _lastSpeechText = builder(AvaraLanguageMode.telugu);
+    } else if (mode == AvaraLanguageMode.manglish) {
+      _lastSpeechMode = AvaraLanguageMode.malayalam;
+      _lastSpeechText = builder(AvaraLanguageMode.malayalam);
+    } else {
+      _lastSpeechMode = mode;
+      _lastSpeechText = null;
+    }
+    return display;
+  }
+
   // -------------------------------------------------------------------------
   // Constructor
   // -------------------------------------------------------------------------
@@ -125,14 +201,21 @@ class AIAstrologyService {
   }
 
   /// Sends [userPrompt] to AVARA and returns the text response.
+  ///
+  /// When [preferredMode] is supplied (e.g. from the selected app display
+  /// language), responses always use that language even if the user types
+  /// their question in English.
   Future<String> sendMessage(
     String userPrompt, {
     AvaraLanguageMode? preferredMode,
   }) async {
+    _lastSpeechText = null;
+    _lastSpeechMode = null;
     final cleanPrompt = userPrompt.trim();
     if (cleanPrompt.isEmpty) {
       return '';
     }
+    final wantsDetail = wantsDetailedResponse(cleanPrompt);
 
     try {
       // 1. Strict Language Restriction Check
@@ -141,15 +224,15 @@ class AIAstrologyService {
         return langResult.rejectionMessage ?? LanguageValidator.rejectionMessage;
       }
 
-      // Determine effective mode: prioritize Tanglish if either detected or preferred
-      final effectiveMode = (langResult.mode == AvaraLanguageMode.tanglish ||
-              preferredMode == AvaraLanguageMode.tanglish)
-          ? AvaraLanguageMode.tanglish
-          : (preferredMode ?? langResult.mode);
+      // Respond in preferred app language if explicitly provided; otherwise auto-detect
+      final effectiveMode = preferredMode ?? langResult.mode;
 
       // 2. Safety Interceptor Check (Medical & Mortality)
       if (AstrologyIntentClassifier.isSafetyViolation(cleanPrompt)) {
-        return AstrologyIntentClassifier.safetyResponse;
+        return _recordNativeSpeechTwin(
+          preferredMode ?? AvaraLanguageMode.english,
+          AstrologyIntentClassifier.getSafetyResponse,
+        );
       }
 
       // 3. Check if the user message provides birth details (DOB, TOB, POB)
@@ -161,6 +244,7 @@ class AIAstrologyService {
           userPrompt: cleanPrompt,
           parsedBirth: parsedBirth,
           langMode: effectiveMode,
+          wantsDetail: wantsDetail,
         );
         if (res.trim().isNotEmpty) return res;
       }
@@ -169,7 +253,10 @@ class AIAstrologyService {
       final intent = AstrologyIntentClassifier.classify(cleanPrompt);
 
       if (intent == AstrologyIntentType.safetyViolation) {
-        return AstrologyIntentClassifier.safetyResponse;
+        return _recordNativeSpeechTwin(
+          preferredMode ?? AvaraLanguageMode.english,
+          AstrologyIntentClassifier.getSafetyResponse,
+        );
       }
 
       String response;
@@ -177,41 +264,58 @@ class AIAstrologyService {
         response = await _handlePersonalAstrologyQuery(
           userPrompt: cleanPrompt,
           langMode: effectiveMode,
+          wantsDetail: wantsDetail,
         );
       } else {
-        // 4. General educational or conversational query (e.g. "What is a Nakshatra?")
+        // 5. General educational or conversational query (e.g. "What is a Nakshatra?")
         response = await _handleGeneralQuery(
           userPrompt: cleanPrompt,
           langMode: effectiveMode,
+          wantsDetail: wantsDetail,
         );
       }
 
       if (response.trim().isEmpty) {
-        response = buildDeterministicFallbackResponse(
-          userPrompt: cleanPrompt,
-          languageMode: effectiveMode,
-          chartData: _chartJson,
+        response = _recordNativeSpeechTwin(
+          effectiveMode,
+          (m) => buildDeterministicFallbackResponse(
+            userPrompt: cleanPrompt,
+            languageMode: m,
+            chartData: _chartJson,
+          ),
         );
       }
 
       return response;
     } on TimeoutException {
-      return buildDeterministicFallbackResponse(
-        userPrompt: cleanPrompt,
-        languageMode: preferredMode ?? AvaraLanguageMode.tanglish,
-        chartData: _chartJson,
+      final mode = preferredMode ?? AvaraLanguageMode.english;
+      return _recordNativeSpeechTwin(
+        mode,
+        (m) => buildDeterministicFallbackResponse(
+          userPrompt: cleanPrompt,
+          languageMode: m,
+          chartData: _chartJson,
+        ),
       );
     } on AIAstrologyException {
-      return buildDeterministicFallbackResponse(
-        userPrompt: cleanPrompt,
-        languageMode: preferredMode ?? AvaraLanguageMode.tanglish,
-        chartData: _chartJson,
+      final mode = preferredMode ?? AvaraLanguageMode.english;
+      return _recordNativeSpeechTwin(
+        mode,
+        (m) => buildDeterministicFallbackResponse(
+          userPrompt: cleanPrompt,
+          languageMode: m,
+          chartData: _chartJson,
+        ),
       );
     } catch (e) {
-      return buildDeterministicFallbackResponse(
-        userPrompt: cleanPrompt,
-        languageMode: preferredMode ?? AvaraLanguageMode.tanglish,
-        chartData: _chartJson,
+      final mode = preferredMode ?? AvaraLanguageMode.english;
+      return _recordNativeSpeechTwin(
+        mode,
+        (m) => buildDeterministicFallbackResponse(
+          userPrompt: cleanPrompt,
+          languageMode: m,
+          chartData: _chartJson,
+        ),
       );
     }
   }
@@ -221,6 +325,8 @@ class AIAstrologyService {
     _chartJson = null;
     _conversationHistory.clear();
     _lastPendingPersonalQuestion = null;
+    _lastSpeechText = null;
+    _lastSpeechMode = null;
     _hasBirthTime = true;
     _timingCache.clear();
   }
@@ -235,22 +341,29 @@ class AIAstrologyService {
     required String userPrompt,
     required ParsedBirthDetails parsedBirth,
     required AvaraLanguageMode langMode,
+    bool wantsDetail = false,
   }) async {
     // Check if birth time is missing and the user was asking for Lagna or house placement
     final isLagnaQuery = _isLagnaOrHouseQuery(userPrompt) ||
         _isLagnaOrHouseQuery(_lastPendingPersonalQuestion ?? '');
 
     if (!parsedBirth.hasTime && isLagnaQuery) {
-      return LanguageValidator.getPromptForBirthDetails(
+      return _recordNativeSpeechTwin(
         langMode,
-        timeMissing: true,
-        isLagnaOrHouse: true,
+        (m) => LanguageValidator.getPromptForBirthDetails(
+          m,
+          timeMissing: true,
+          isLagnaOrHouse: true,
+        ),
       );
     }
 
     if (_chartGenerator == null || !parsedBirth.hasDate || !parsedBirth.hasPlace) {
       // Incomplete birth details
-      return LanguageValidator.getPromptForBirthDetails(langMode);
+      return _recordNativeSpeechTwin(
+        langMode,
+        LanguageValidator.getPromptForBirthDetails,
+      );
     }
 
     // Geocode birth place
@@ -320,12 +433,16 @@ class AIAstrologyService {
         userPrompt: queryToAnswer,
         langMode: langMode,
         chart: chart,
+        wantsDetail: wantsDetail,
       );
     }
 
     // If user provided birth details without asking a specific question,
     // provide an introductory chart summary.
-    return _buildChartIntroResponse(chart, langMode);
+    return _recordNativeSpeechTwin(
+      langMode,
+      (m) => _buildChartIntroResponse(chart, m),
+    );
   }
 
   /// Ensures any saved birth details / cached chart in [BirthProfileManager]
@@ -358,6 +475,7 @@ class AIAstrologyService {
   Future<String> _handlePersonalAstrologyQuery({
     required String userPrompt,
     required AvaraLanguageMode langMode,
+    bool wantsDetail = false,
   }) async {
     // 1 & 2. Ensure chart is loaded from memory, local storage, or backend profile
     await _ensureChartLoadedFromProfile();
@@ -365,15 +483,21 @@ class AIAstrologyService {
     // 3. If chart is STILL not available, prompt user for DOB, TOB, POB
     if (_chartJson == null) {
       _lastPendingPersonalQuestion = userPrompt;
-      return LanguageValidator.getPromptForBirthDetails(langMode);
+      return _recordNativeSpeechTwin(
+        langMode,
+        LanguageValidator.getPromptForBirthDetails,
+      );
     }
 
     // 4. If user is asking for Lagna and birth time was missing, explain requirement
     if (_isLagnaOrHouseQuery(userPrompt) && !_hasBirthTime) {
-      return LanguageValidator.getPromptForBirthDetails(
+      return _recordNativeSpeechTwin(
         langMode,
-        timeMissing: true,
-        isLagnaOrHouse: true,
+        (m) => LanguageValidator.getPromptForBirthDetails(
+          m,
+          timeMissing: true,
+          isLagnaOrHouse: true,
+        ),
       );
     }
 
@@ -382,6 +506,7 @@ class AIAstrologyService {
       userPrompt: userPrompt,
       langMode: langMode,
       chart: _chartJson!,
+      wantsDetail: wantsDetail,
     );
   }
 
@@ -389,13 +514,18 @@ class AIAstrologyService {
   Future<String> _handleGeneralQuery({
     required String userPrompt,
     required AvaraLanguageMode langMode,
+    bool wantsDetail = false,
   }) async {
     await _ensureChartLoadedFromProfile();
+    final timingAnchor = _chartJson != null
+        ? _getOrDeriveTimingWindow(userPrompt, _chartJson)
+        : null;
     final systemPrompt = _buildSystemPrompt(
       languageMode: langMode,
       chartData: _chartJson, // null if chart is not loaded
       isFullChartRequest: _isFullChartRequest(userPrompt),
       timingAnchor: timingAnchor,
+      wantsDetail: wantsDetail,
     );
 
     return await _callGroqChat(
@@ -404,6 +534,7 @@ class AIAstrologyService {
       languageMode: langMode,
       timingAnchor: timingAnchor,
       chartData: _chartJson,
+      wantsDetail: wantsDetail,
     );
   }
 
@@ -415,6 +546,7 @@ class AIAstrologyService {
     required String userPrompt,
     required AvaraLanguageMode langMode,
     required Map<String, dynamic> chart,
+    bool wantsDetail = false,
   }) async {
     final timingAnchor = _getOrDeriveTimingWindow(userPrompt, chart);
     final systemPrompt = _buildSystemPrompt(
@@ -422,6 +554,7 @@ class AIAstrologyService {
       chartData: chart,
       isFullChartRequest: _isFullChartRequest(userPrompt),
       timingAnchor: timingAnchor,
+      wantsDetail: wantsDetail,
     );
 
     return await _callGroqChat(
@@ -430,6 +563,7 @@ class AIAstrologyService {
       languageMode: langMode,
       timingAnchor: timingAnchor,
       chartData: chart,
+      wantsDetail: wantsDetail,
     );
   }
 
@@ -437,9 +571,10 @@ class AIAstrologyService {
   Future<String> _callGroqChat({
     required String userPrompt,
     required String systemPrompt,
-    required AvaraLanguageMode languageMode,
+    AvaraLanguageMode languageMode = AvaraLanguageMode.english,
     DerivedTimingWindow? timingAnchor,
     Map<String, dynamic>? chartData,
+    bool wantsDetail = false,
   }) async {
     String rawKey = _apiKey;
     try {
@@ -449,15 +584,27 @@ class AIAstrologyService {
     } catch (_) {}
     final apiKey = rawKey.replaceAll('"', '').replaceAll("'", '').trim();
     if (apiKey.isEmpty) {
-      return buildDeterministicFallbackResponse(
-        userPrompt: userPrompt,
-        languageMode: languageMode,
-        timingAnchor: timingAnchor,
-        chartData: chartData,
+      return _recordNativeSpeechTwin(
+        languageMode,
+        (m) => buildDeterministicFallbackResponse(
+          userPrompt: userPrompt,
+          languageMode: m,
+          timingAnchor: timingAnchor,
+          chartData: chartData,
+        ),
       );
     }
 
     final url = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
+
+    final isVoiceTwinMode = languageMode == AvaraLanguageMode.tanglish ||
+        languageMode == AvaraLanguageMode.manglish;
+
+    final apiUserPrompt = languageMode == AvaraLanguageMode.english
+        ? (wantsDetail
+            ? userPrompt
+            : '$userPrompt\n\n[Keep your reply brief: 3-4 concise sentences only.]')
+        : '$userPrompt\n\n[IMPORTANT: Reply ONLY in ${languageMode.groqInstructionLabel}, even if the prompt above is written in another language.${wantsDetail ? '' : ' Keep your reply brief (3-4 concise sentences).'}${isVoiceTwinMode ? ' Also append the exact spoken ${languageMode == AvaraLanguageMode.tanglish ? 'Telugu Unicode' : 'Malayalam Unicode'} translation inside [NATIVE_SPEECH]...[/NATIVE_SPEECH] at the end.' : ''}]';
 
     // Build messages payload preserving conversation history
     final messages = <Map<String, String>>[
@@ -468,15 +615,16 @@ class AIAstrologyService {
       ..._conversationHistory,
       {
         'role': 'user',
-        'content': userPrompt,
+        'content': apiUserPrompt,
       },
     ];
 
+    final maxTokens = wantsDetail ? 1100 : (isVoiceTwinMode ? 520 : 280);
     final body = jsonEncode({
       'model': 'openai/gpt-oss-20b',
       'messages': messages,
       'temperature': 0.7,
-      'max_tokens': 1500,
+      'max_tokens': maxTokens,
     });
 
     const maxAttempts = 3;
@@ -523,30 +671,36 @@ class AIAstrologyService {
         final content = jsonResponse['choices']?[0]?['message']?['content']
                 ?.toString() ??
             '';
-        // Strip <think> tags, scratchpad planning lines, and draft notes
-        var trimmed = sanitizeModelOutput(content);
-
-        // Strictly do NOT extract or fallback to raw reasoning / reasoning_content scratchpad!
-        // If content is empty after sanitization, use clean deterministic fallback
-        if (trimmed.isEmpty) {
-          trimmed = buildDeterministicFallbackResponse(
-            userPrompt: userPrompt,
-            languageMode: languageMode,
-            timingAnchor: timingAnchor,
-            chartData: chartData,
+        final (extractedDisplay, nativeSpeech) = extractNativeSpeech(content);
+        if (nativeSpeech != null && isVoiceTwinMode) {
+          _lastSpeechText = nativeSpeech;
+          _lastSpeechMode = languageMode == AvaraLanguageMode.tanglish
+              ? AvaraLanguageMode.telugu
+              : AvaraLanguageMode.malayalam;
+        }
+        var cleanDisplay = sanitizeModelOutput(extractedDisplay);
+        if (cleanDisplay.isEmpty) {
+          cleanDisplay = _recordNativeSpeechTwin(
+            languageMode,
+            (m) => buildDeterministicFallbackResponse(
+              userPrompt: userPrompt,
+              languageMode: m,
+              timingAnchor: timingAnchor,
+              chartData: chartData,
+            ),
           );
         }
 
-        // Update multi-turn history
+        // Update multi-turn history with clean display text only
         _conversationHistory.add({'role': 'user', 'content': userPrompt});
-        _conversationHistory.add({'role': 'assistant', 'content': trimmed});
+        _conversationHistory.add({'role': 'assistant', 'content': cleanDisplay});
 
         // Retain last 10 messages (5 turns)
         if (_conversationHistory.length > 10) {
           _conversationHistory.removeRange(0, _conversationHistory.length - 10);
         }
 
-        return trimmed;
+        return cleanDisplay;
       }
 
       final statusCode = response.statusCode;
@@ -561,19 +715,25 @@ class AIAstrologyService {
         }
       }
 
-      return buildDeterministicFallbackResponse(
-        userPrompt: userPrompt,
-        languageMode: languageMode,
-        timingAnchor: timingAnchor,
-        chartData: chartData,
+      return _recordNativeSpeechTwin(
+        languageMode,
+        (m) => buildDeterministicFallbackResponse(
+          userPrompt: userPrompt,
+          languageMode: m,
+          timingAnchor: timingAnchor,
+          chartData: chartData,
+        ),
       );
     }
 
-    return buildDeterministicFallbackResponse(
-      userPrompt: userPrompt,
-      languageMode: languageMode,
-      timingAnchor: timingAnchor,
-      chartData: chartData,
+    return _recordNativeSpeechTwin(
+      languageMode,
+      (m) => buildDeterministicFallbackResponse(
+        userPrompt: userPrompt,
+        languageMode: m,
+        timingAnchor: timingAnchor,
+        chartData: chartData,
+      ),
     );
   }
 
@@ -651,6 +811,22 @@ class AIAstrologyService {
               '- **దశా సమన్వయం:** అనుకూల అంతర్దశ ప్రభావం వల్ల కొత్త అవకాశాలు మరియు గుర్తింపు లభిస్తాయి.\n\n'
               '**3. Actionable Next Step**\n'
               '$rng సమయంలో ప్రాజెక్ట్ ప్రిపరేషన్, అప్లికేషన్లు మరియు నెట్‌వర్కింగ్ పై దృష్టి పెట్టండి.';
+        case AvaraLanguageMode.malayalam:
+          return '**1. Direct Timing & Outcome**\n'
+              'നിങ്ങളുടെ ജാതക പ്രകാരം അനുകൂലമായ പ്രധാന സമയം **$peak** ($rng) ആണ്, ഈ കാലയളവിൽ മികച്ച അവസരങ്ങൾ വന്നുചേരും.\n\n'
+              '**2. Key Astrological Factors**\n'
+              '- **ഗ്രഹ സംക്രമണം:** വ്യാഴത്തിന്റെ (Jupiter) അനുകൂല ദൃഷ്ടി നിങ്ങളുടെ 10-ാം ഭാവത്തിൽ (കർമ്മ ഭാവം) കരിയർ വളർച്ചയ്ക്ക് സഹായിക്കുന്നു.\n'
+              '- **ദശാ യോജിപ്പ്:** നിലവിലെ ഉപദശാ കാലം പുതിയ ഉത്തരവാദിത്തങ്ങളും അംഗീകാരവും നൽകുന്നു.\n\n'
+              '**3. Actionable Next Step**\n'
+              '$rng സമയത്ത് ലക്ഷ്യബോധത്തോടെയുള്ള ശ്രമങ്ങളും പ്രായോഗിക തയ്യാറെടുപ്പുകളും തുടരുക.';
+        case AvaraLanguageMode.manglish:
+          return '**1. Direct Timing & Outcome**\n'
+              'Ningalude jathaka prakaram anukoolamaya samayam **$peak** ($rng) aanu, ee kaalayalavil puthiya avasarangal labhikkum.\n\n'
+              '**2. Key Astrological Factors**\n'
+              '- **Graha Samkramanam:** Vyazhathinte (Jupiter) anukoola drishti ningalude 10-am bhavathil joli valarchaykku sahayikkum.\n'
+              '- **Dasha Yojippu:** Nilavile upa-dasha kaalam puthiya utharavadithwangalum angeekaravum nalkunnu.\n\n'
+              '**3. Actionable Next Step**\n'
+              '$rng samayathu lakshyabodhathode nalla shramavum thayyareduppukalum thudaroo.';
         case AvaraLanguageMode.english:
           return '**1. Direct Timing & Outcome**\n'
               'Your strongest favorable window is **$peak** ($rng), when career and opportunity transits peak.\n\n'
@@ -676,6 +852,14 @@ class AIAstrologyService {
         return 'మీ వేద కుండలి ప్రకారం మీ ప్రశ్నకు అనుకూలమైన గ్రహ ప్రభావం కనిపిస్తోంది. '
             'ప్రస్తుత దశా కాలం మరియు గోచార గ్రహాలు మీకు తోడ్పడుతున్నాయి. '
             'స్థిరమైన ప్రయత్నాలతో ముందుకు సాగండి.';
+      case AvaraLanguageMode.malayalam:
+        return 'നിങ്ങളുടെ വേദ ജാതകം പ്രകാരം ഈ ചോദ്യത്തിന് അനുകൂലമായ ഗ്രഹ പിന്തുണയുണ്ട്. '
+            'നിലവിലെ ദശാ കാലവും ഗോചര ഗ്രഹങ്ങളും നല്ല പുരോഗതിക്ക് സഹായിക്കുന്നു. '
+            'സ്ഥിരമായ പരിശ്രമത്തോടും മനസ്സമാധാനത്തോടും കൂടി മുന്നോട്ട് പോകൂ.';
+      case AvaraLanguageMode.manglish:
+        return 'Ningalude Veda jathaka prakaram ee chodyathinu anukoolamaya graha pinthunayundu. '
+            'Nilavile dasha kaalavum gochara grahangalum nalla purogathikku sahayikkunnu. '
+            'Sthiramaya parishramathodum manassamadhanathodum koodi munnottu pokoo.';
       case AvaraLanguageMode.english:
         return 'Based on your Vedic chart, your query is supported by favorable planetary transits. '
             'The active planetary cycle encourages steady progress, focused habits, and disciplined effort.';
@@ -831,6 +1015,7 @@ class AIAstrologyService {
     Map<String, dynamic>? chartData,
     bool isFullChartRequest = false,
     DerivedTimingWindow? timingAnchor,
+    bool wantsDetail = false,
   }) {
     final buffer = StringBuffer();
     buffer.writeln(
@@ -865,7 +1050,7 @@ class AIAstrologyService {
       case AvaraLanguageMode.telugu:
         buffer.writeln(
           'LANGUAGE & FORMATTING CONSTRAINT (TELUGU SCRIPT):\n'
-          '- Respond strictly in natural, grammatically correct Telugu script (తెలుగు లిపి).\n'
+          '- Respond strictly in natural, grammatically correct Telugu script (తెలుగు లిపి) ONLY, regardless of what script/language the user typed their question in.\n'
           '- STRICT EQUAL LENGTH & STRUCTURE PARITY:\n'
           '  * Structure your response into the EXACT SAME 3 sections (### ప్రత్యక్ష సమయం & ఫలితం, ### గ్రహ & దశా అంశాలు, ### ఆచరణాత్మక చర్య).\n'
           '  * Exactly 2 concise bullet points under Graha & Dasha factors.\n'
@@ -874,9 +1059,9 @@ class AIAstrologyService {
         break;
       case AvaraLanguageMode.tanglish:
         buffer.writeln(
-          'LANGUAGE & FORMATTING CONSTRAINT (TANGLISH / TELUGU + ENGLISH):\n'
-          '- Respond strictly in natural, conversational Telugu-English mixed (Tanglish / Telugu written in English/Latin alphabet, exactly how Telugu speakers speak naturally in daily conversation).\n'
-          '- NEVER revert to pure English prose. Write natural Tanglish throughout (e.g., "Mee chart prakaram meeku...", "10th house lo transit favorable ga undi...", "Active Dasha meeku support chestundi...").\n'
+          'LANGUAGE & FORMATTING CONSTRAINT (TANGLISH = TELUGU IN ENGLISH LETTERS):\n'
+          '- Respond strictly in natural, conversational Telugu-English mixed (Tanglish / Telugu written strictly using English A-Z letters, Roman script).\n'
+          '- NEVER revert to pure English prose. DO NOT write Telugu Unicode script in the visible answer. Retain only Vedic Sanskrit/astrology nouns (Lagna, Chandra Rashi, Nakshatra, Mahadasha, Bhava) and write all explanations and advice in natural spoken Telugu in English script.\n'
           '- STRICT STRUCTURAL, DEPTH & LENGTH PARITY WITH ENGLISH:\n'
           '  * Do NOT make Tanglish longer, wordier, or more elaborate than English (or vice versa).\n'
           '  * Structure your response into the EXACT SAME 3 sections with identical depth:\n'
@@ -888,9 +1073,39 @@ class AIAstrologyService {
           '    * House/Transit: Key house and transit factor in Tanglish.\n'
           '    ### Actionable Next Step\n'
           '    State 1 practical, empowering self-help habit in Tanglish (1 sentence).\n'
-          '  * WORD COUNT TARGET: Keep your response concise (~80–120 words). Do NOT loop counting words in thought traces. No redundant translations, no repeating the question.\n',
+          '  * WORD COUNT TARGET: Keep your response concise (~80–120 words). Do NOT loop counting words in thought traces. No redundant translations, no repeating the question.\n'
+          '- SPOKEN VOICE COMPANION RULE: At the very end of your response, ALWAYS append `[NATIVE_SPEECH]...exact same reply naturally written in pure Telugu Unicode script (తెలుగు లిపి) for text-to-speech...[/NATIVE_SPEECH]` so the spoken voice matches Telugu identically.\n',
         );
         break;
+      case AvaraLanguageMode.malayalam:
+        buffer.writeln(
+          'LANGUAGE CONSTRAINT:\n'
+          'Respond strictly in natural, grammatically correct Malayalam script (മലയാളം ലിപി) ONLY, regardless of what script/language the user typed their question in.\n',
+        );
+        break;
+      case AvaraLanguageMode.manglish:
+        buffer.writeln(
+          'LANGUAGE CONSTRAINT (STRICT MANGLISH = MALAYALAM IN ENGLISH LETTERS):\n'
+          'Write your ENTIRE reply in Manglish — that means pure spoken Malayalam sentences written strictly using English A-Z letters (Roman script).\n'
+          'DO NOT write English sentences, DO NOT write English grammar/explanations, and DO NOT use Malayalam Unicode script in the visible answer.\n'
+          'Only retain proper Vedic Sanskrit/astrology nouns (such as Lagna, Chandra Rashi, Nakshatra, Mahadasha, Bhava, Surya, Budha, Guru, Shani) and translate every heading, explanation, bullet point, and piece of advice into natural spoken Malayalam in English script.\n'
+          'SPOKEN VOICE COMPANION RULE: At the very end of your response, ALWAYS append `[NATIVE_SPEECH]...exact same reply naturally written in pure Malayalam Unicode script (മലയാളം ലിపి) for text-to-speech...[/NATIVE_SPEECH]` so the spoken voice matches Malayalam identically.\n'
+          'Example format: "Ningalude Chandra Rashi prakaram innathe dinam manassinu nalla shanthi labhikkum.\\n[NATIVE_SPEECH]നിങ്ങളുടെ ചന്ദ്ര രാശി പ്രകാരം ഇന്നത്തെ ദിവസം മനസ്സിന് നല്ല ശാന്തി ലഭിക്കും.[/NATIVE_SPEECH]"\n',
+        );
+        break;
+    }
+
+    if (wantsDetail) {
+      buffer.writeln(
+        'RESPONSE LENGTH RULE (DETAILED MODE REQUESTED):\n'
+        'The user explicitly asked for a detailed answer. Provide a thorough, multi-section Vedic interpretation with clear Markdown headings (###), bullet points, exact chart placements, and practical self-help guidance.\n',
+      );
+    } else {
+      buffer.writeln(
+        'RESPONSE LENGTH RULE (CONCISE DEFAULT):\n'
+        'Keep your entire visible reply SHORT, crisp, and focused — strictly 3 to 4 concise sentences (roughly 50 to 90 words total).\n'
+        'Lead immediately with a direct 1-2 sentence plain-language answer, add 1-2 short supporting chart points or practical advice sentences, and STOP. Do NOT add long section headers or multi-paragraph lectures unless the user explicitly asks for details.\n',
+      );
     }
 
     // Vedic astrology principles and guardrails
@@ -1143,13 +1358,29 @@ class AIAstrologyService {
             '- **ప్రస్తుత మహర్దశ (Mahadasha)**: $dashaName మహర్దశ\n\n'
             'మీ కెరీర్, వివాహం, భావోద్వేగాలు లేదా ఇతర జీవిత విషయాల గురించి మీరు ఏ ప్రశ్నైనా అడగవచ్చు!';
       case AvaraLanguageMode.tanglish:
-        return 'Mee birth details calculate chesi Janma Kundali generate chesaanu 🙏\n\n'
-            '### Mee Kundali Highlights:\n'
-            '- **Lagna (Ascendant)**: $lagnaName (${lagna['rasi_name_telugu']})\n'
+        return 'Mee puttina vivaralu lekkhinchi Veda Janma Kundali siddham chesaanu 🙏\n\n'
+            '### Mee Kundali Mukhya Vivaralu:\n'
+            '- **Lagnam (Ascendant)**: $lagnaName (${lagna['rasi_name_telugu']})\n'
             '- **Chandra Rashi (Moon Sign)**: $moonSign (${moon['rasi_name_telugu']})\n'
-            '- **Janma Nakshatra**: $nakshatra (Pada ${moon['pada']})\n'
-            '- **Current Mahadasha**: $dashaName Mahadasha\n\n'
-            'Mee career, marriage, relationships, leda future gurinchi emaina questions adagavachhu!';
+            '- **Janma Nakshatram**: $nakshatra (${moon['pada']}va Padam)\n'
+            '- **Prasthutha Mahadasha**: $dashaName Mahadasha\n\n'
+            'Mee udyogam, vivaham, anubandhalu leda bhavishyatthu gurinchi meeru ae prashna ayina adagavachhu!';
+      case AvaraLanguageMode.malayalam:
+        return 'നിങ്ങളുടെ ജനന വിവരങ്ങൾ അടിസ്ഥാനമാക്കി വേദ ജാതകം (Janma Kundali) കണക്കാക്കിയിട്ടുണ്ട് 🙏\n\n'
+            '### നിങ്ങളുടെ ജാതകത്തിലെ പ്രധാന വിവരങ്ങൾ:\n'
+            '- **ലഗ്നം (Lagna)**: $lagnaName\n'
+            '- **ചന്ദ്ര രാശി (Moon Sign)**: $moonSign\n'
+            '- **ജന്മ നക്ഷത്രം (Nakshatra)**: $nakshatra (${moon['pada']}ാം പാദം)\n'
+            '- **നിലവിലെ മഹാദശ (Mahadasha)**: $dashaName മഹാദശ\n\n'
+            'നിങ്ങളുടെ കരിയർ, വിവാഹം, മനസ്സ് അല്ലെങ്കിൽ മറ്റ് ജീവിത കാര്യങ്ങളെക്കുറിച്ച് എന്തും ചോദിക്കാം!';
+      case AvaraLanguageMode.manglish:
+        return 'Ningalude janana vivarangal anusarichu Veda Janma Jathakam kanakkaakkiyittundu 🙏\n\n'
+            '### Ningalude Jathakathile Mukhya Vivarangal:\n'
+            '- **Lagnam (Ascendant)**: $lagnaName\n'
+            '- **Chandra Rashi (Moon Sign)**: $moonSign\n'
+            '- **Janma Nakshathram**: $nakshatra (${moon['pada']}-am Padam)\n'
+            '- **Nilavile Mahadasha**: $dashaName Mahadasha\n\n'
+            'Ningalude thozhil, vivaham, bandhangal allengil bhavi karyangale kurichu enthu chodyavum chodikkam!';
       case AvaraLanguageMode.english:
         return 'Your Vedic birth chart (Janma Kundali) has been calculated using the Nirayana Lahiri system 🙏\n\n'
             '### Key Placements:\n'

@@ -270,7 +270,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Birth profile saved'),
+            content: Text(avaraTr('Birth profile saved')),
             backgroundColor: AppColors.green,
             duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
@@ -351,48 +351,53 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tr = AppLanguageService.instance.tr;
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        final tr = AppLanguageService.instance.tr;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(tr('astrology_birth_profile_title')),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.language_rounded),
-            tooltip: tr('lang_switch_title'),
-            onPressed: () => LanguageSelectorSheet.show(context),
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(tr('astrology_birth_profile_title')),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.language_rounded),
+                tooltip: tr('lang_switch_title'),
+                onPressed: () => LanguageSelectorSheet.show(context),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildFormCard(),
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 12),
-                  _buildError(),
-                ],
-                if (_kundali != null) ...[
-                  const SizedBox(height: 20),
-                  _buildResultsSummary(),
-                  const SizedBox(height: 16),
-                  _buildChartCard(),
-                  const SizedBox(height: 16),
-                  _buildRawEvidence(),
-                  const SizedBox(height: 16),
-                  _buildChatWithAiButton(),
-                ],
-              ],
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildFormCard(),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 12),
+                      _buildError(),
+                    ],
+                    if (_kundali != null) ...[
+                      const SizedBox(height: 20),
+                      _buildResultsSummary(),
+                      const SizedBox(height: 16),
+                      _buildChartCard(),
+                      const SizedBox(height: 16),
+                      _buildRawEvidence(),
+                      const SizedBox(height: 16),
+                      _buildChatWithAiButton(),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -456,7 +461,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
                 decoration: _fieldDecoration(tr('astrology_dob'), Icons.calendar_today),
                 child: Text(
                   _selectedDate == null
-                      ? 'Select date'
+                      ? avaraTr('Select date')
                       : _formatDate(_selectedDate!),
                   style: TextStyle(
                     color:
@@ -476,7 +481,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
                     _fieldDecoration(tr('astrology_tob'), Icons.access_time),
                 child: Text(
                   _selectedTime == null
-                      ? 'Select time'
+                      ? avaraTr('Select time')
                       : _formatTime(_selectedTime!),
                   style: TextStyle(
                     color:
@@ -490,7 +495,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
             // Timezone offset
             DropdownButtonFormField<double>(
               initialValue: _timezoneOffset,
-              decoration: _fieldDecoration('Timezone Offset'),
+              decoration: _fieldDecoration(avaraTr('Timezone Offset')),
               items: [
                 for (final e in _tzOptions)
                   DropdownMenuItem<double>(value: e.key, child: Text(e.value)),
@@ -519,7 +524,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
             // Ayanamsa (backend supports Lahiri / Raman / KP)
             DropdownButtonFormField<int>(
               initialValue: _ayanamsaChoice,
-              decoration: _fieldDecoration('Ayanamsa'),
+              decoration: _fieldDecoration(avaraTr('Ayanamsa')),
               items: const [
                 DropdownMenuItem(value: 1, child: Text('Lahiri')),
                 DropdownMenuItem(value: 2, child: Text('Raman')),
@@ -614,9 +619,9 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Rasi & Nakshatra',
-                  style: TextStyle(
+                Text(
+                  avaraTr('Rasi & Nakshatra'),
+                  style: const TextStyle(
                     color: AppColors.deepNavy,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -624,7 +629,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
                 ),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.volume_up_rounded, size: 16),
-                  label: const Text('Listen (వినండి)', style: TextStyle(fontSize: 12)),
+                  label: Text(avaraTr('Listen'), style: const TextStyle(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.blue,
                     foregroundColor: Colors.white,
@@ -643,33 +648,33 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
             ),
             const SizedBox(height: 16),
             _summaryRow(
-              'Telugu Rasi (Moon)',
+              avaraTr('Telugu Rasi (Moon)'),
               '${moon['rasi_name_telugu']}  (${moon['rasi_name_sanskrit']})',
               prominent: true,
             ),
             _summaryRow(
-              'Nakshatra',
+              avaraTr('Nakshatra'),
               '${moon['nakshatra_name_telugu']}  (${moon['nakshatra_name_sanskrit']})',
               prominent: true,
             ),
-            _summaryRow('Pada', '${moon['pada']}'),
-            _summaryRow('Nakshatra Lord', '${moon['nakshatra_lord']}'),
+            _summaryRow(avaraTr('Pada'), '${moon['pada']}'),
+            _summaryRow(avaraTr('Nakshatra Lord'), '${moon['nakshatra_lord']}'),
             _summaryRow(
-              'Lagna (Ascendant)',
+              avaraTr('Lagna (Ascendant)'),
               '${lagna['rasi_name_telugu']}  (${lagna['rasi_name_sanskrit']})',
             ),
             const Divider(height: 24),
             _summaryRow(
-              'Ayanamsa',
+              avaraTr('Ayanamsa'),
               '$ayanamsaName  (${ayanamsaVal.toStringAsFixed(4)}°)',
             ),
             _summaryRow(
-              'Coordinates',
+              avaraTr('Coordinates'),
               '${location['latitude']}, ${location['longitude']}',
             ),
-            _summaryRow('UTC Time', timestamp),
+            _summaryRow(avaraTr('UTC Time'), timestamp),
             if (_resolvedPlace != null)
-              _summaryRow('Resolved Place', _resolvedPlace!),
+              _summaryRow(avaraTr('Resolved Place'), _resolvedPlace!),
           ],
         ),
       ),
@@ -724,9 +729,9 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Janma Kundali — South Indian Chart',
-              style: TextStyle(
+            Text(
+              avaraTr('Janma Kundali — South Indian Chart'),
+              style: const TextStyle(
                 color: AppColors.deepNavy,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -734,7 +739,7 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Blue border = Moon Rasi (birth rasi)  •  Navy border = Lagna',
+              avaraTr('Blue border = Moon Rasi (birth rasi)  •  Navy border = Lagna'),
               style: TextStyle(color: Colors.grey[600], fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -951,14 +956,14 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
           ),
           elevation: 0,
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.auto_awesome, size: 20),
-            SizedBox(width: 10),
+            const Icon(Icons.auto_awesome, size: 20),
+            const SizedBox(width: 10),
             Text(
-              'Chat with AI  —  Ask your Kundali',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              avaraTr('Chat with AI  —  Ask your Kundali'),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -982,15 +987,15 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
         borderRadius: BorderRadius.circular(12),
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const Text(
-            'Raw Evidence (JSON Payload)',
-            style: TextStyle(
+          title: Text(
+            avaraTr('Raw Evidence (JSON Payload)'),
+            style: const TextStyle(
               color: AppColors.deepNavy,
               fontWeight: FontWeight.bold,
             ),
           ),
           subtitle: Text(
-            'Full calculation payload returned by the engine',
+            avaraTr('Full calculation payload returned by the engine'),
             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
           children: [

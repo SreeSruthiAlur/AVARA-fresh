@@ -145,36 +145,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.deepNavy,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: AppColors.deepNavy),
-          onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
-        ),
-        title: Text(
-          AppLanguageService.instance.tr('profile_title'),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        children: [
-          _buildHeader(context),
-          const SizedBox(height: 20),
-          _buildAgeAndSurveyCard(context),
-          const SizedBox(height: 20),
-          _buildMenuSection(context),
-          const SizedBox(height: 24),
-          _buildLogoutButton(context),
-        ],
-      ),
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.deepNavy,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 20, color: AppColors.deepNavy),
+              onPressed: () => Navigator.of(context).maybePop(),
+              tooltip: avaraTr('Back'),
+            ),
+            title: Text(
+              AppLanguageService.instance.tr('profile_title'),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+            children: [
+              _buildHeader(context),
+              const SizedBox(height: 20),
+              _buildAgeAndSurveyCard(context),
+              const SizedBox(height: 20),
+              _buildMenuSection(context),
+              const SizedBox(height: 24),
+              _buildLogoutButton(context),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -192,15 +197,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Icon(activeTheme.iconData, color: activeTheme.primaryAccent, size: 22),
               const SizedBox(width: 8),
-              const Text(
-                'Personalized Experience & Themes',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.deepNavy),
+              Expanded(
+                child: Text(
+                  avaraTr('Personalized Experience & Themes'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.deepNavy),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           Text(
-            'Active Generation Theme: ${activeTheme.displayName}',
+            avaraTrFmt('Active Generation Theme: {name}', {'name': activeTheme.displayName}),
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: activeTheme.primaryAccent),
           ),
           const SizedBox(height: 2),
@@ -222,12 +229,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text('Select Your Age Group Theme', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                          Text(avaraTr('Select Your Age Group Theme'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           const SizedBox(height: 14),
                           ListTile(
                             leading: const Icon(Icons.school_rounded, color: Color(0xFF6C5CE7)),
-                            title: const Text('🎒 Youth & Student (< 22)'),
-                            subtitle: const Text('Vibrant energetic graphics, study and career focus'),
+                            title: Text(avaraTr('🎒 Youth & Student (< 22)')),
+                            subtitle: Text(avaraTr('Vibrant energetic graphics, study and career focus')),
                             onTap: () {
                               ageService.setAgeGroup(AgeGroup.youth);
                               Navigator.of(ctx).pop();
@@ -236,8 +243,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           ListTile(
                             leading: const Icon(Icons.work_outline_rounded, color: Color(0xFF1E3A8A)),
-                            title: const Text('💼 Achiever & Professional (22 - 45)'),
-                            subtitle: const Text('Sleek executive visuals, mindfulness & financial balance'),
+                            title: Text(avaraTr('💼 Achiever & Professional (22 - 45)')),
+                            subtitle: Text(avaraTr('Sleek executive visuals, mindfulness & financial balance')),
                             onTap: () {
                               ageService.setAgeGroup(AgeGroup.adult);
                               Navigator.of(ctx).pop();
@@ -246,8 +253,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           ListTile(
                             leading: const Icon(Icons.spa_rounded, color: Color(0xFFB45309)),
-                            title: const Text('🌸 Grace & Serenity (45+)'),
-                            subtitle: const Text('Sacred gold lotus, daily peace & health focus'),
+                            title: Text(avaraTr('🌸 Grace & Serenity (45+)')),
+                            subtitle: Text(avaraTr('Sacred gold lotus, daily peace & health focus')),
                             onTap: () {
                               ageService.setAgeGroup(AgeGroup.senior);
                               Navigator.of(ctx).pop();
@@ -260,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   );
                 },
                 icon: const Icon(Icons.tune_rounded, size: 16),
-                label: const Text('Change Theme', style: TextStyle(fontSize: 12)),
+                label: Text(avaraTr('Change Theme'), style: const TextStyle(fontSize: 12)),
               ),
               OutlinedButton.icon(
                 onPressed: () {
@@ -269,18 +276,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onCompleted: () {
                       setState(() {});
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Self-Help profile updated!')),
+                        SnackBar(content: Text(avaraTr('Self-Help profile updated!'))),
                       );
                     },
                   );
                 },
                 icon: const Icon(Icons.quiz_outlined, size: 16),
-                label: const Text('Retake Survey', style: TextStyle(fontSize: 12)),
+                label: Text(avaraTr('Retake Survey'), style: const TextStyle(fontSize: 12)),
               ),
               OutlinedButton.icon(
                 onPressed: () => FactPopup.show(context),
                 icon: const Icon(Icons.lightbulb_outline_rounded, size: 16),
-                label: const Text('💡 Scientific Facts', style: TextStyle(fontSize: 12)),
+                label: Text(avaraTr('💡 Scientific Facts'), style: const TextStyle(fontSize: 12)),
               ),
             ],
           ),
@@ -359,19 +366,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return AvaraSurfaceCard(
       backgroundColor: AppColors.white,
       padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (var i = 0; i < _menuItems.length; i++) ...[
-            _buildMenuItem(context, _menuItems[i]),
-            if (i < _menuItems.length - 1)
-              const Divider(
-                height: 1,
-                indent: 20,
-                endIndent: 20,
-                color: AppColors.border,
-              ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            for (var i = 0; i < _menuItems.length; i++) ...[
+              _buildMenuItem(context, _menuItems[i]),
+              if (i < _menuItems.length - 1)
+                const Divider(
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                  color: AppColors.border,
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -386,9 +396,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (item.label == 'Birth Details') {
       subtitle = _birthDetailsSubtitle();
     } else if (item.label == 'Preferences') {
-      subtitle = 'Visual Language: ${currentLang.displayName}';
+      subtitle = '${tr('profile_preferences')}: ${currentLang.displayName}';
     } else {
-      subtitle = item.subtitle;
+      subtitle = avaraTr(item.subtitle);
     }
 
     String label;
@@ -504,7 +514,7 @@ class _EditProfileButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          'Edit Profile',
+          avaraTr('Edit'),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: AppColors.deepNavy,
                 fontWeight: FontWeight.w600,

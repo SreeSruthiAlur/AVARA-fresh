@@ -82,7 +82,7 @@ class _InsightsScreenState extends State<InsightsScreen>
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _refresh,
-            tooltip: 'Refresh',
+            tooltip: avaraTr('Refresh'),
           ),
         ],
         bottom: TabBar(
@@ -90,10 +90,10 @@ class _InsightsScreenState extends State<InsightsScreen>
           indicatorColor: AppColors.deepNavy,
           labelColor: AppColors.deepNavy,
           unselectedLabelColor: AppColors.secondaryText,
-          tabs: const [
-            Tab(text: 'This Week'),
-            Tab(text: 'Trends'),
-            Tab(text: 'Reflections'),
+          tabs: [
+            Tab(text: avaraTr('This Week')),
+            Tab(text: avaraTr('Trends')),
+            Tab(text: avaraTr('Reflections')),
           ],
         ),
       ),
@@ -148,7 +148,7 @@ class _ThisWeekTab extends StatelessWidget {
         const HolisticRadarSynergyChart(),
         const SizedBox(height: 24),
         if (summary.keyObservations.isNotEmpty) ...[
-          Text('Patterns you can explore',
+          Text(avaraTr('Patterns you can explore'),
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
           ...summary.keyObservations.map(
@@ -160,7 +160,7 @@ class _ThisWeekTab extends StatelessWidget {
         ],
         if (summary.practicalSuggestions.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text('Suggestions',
+          Text(avaraTr('Suggestions'),
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 12),
           ...summary.practicalSuggestions.map(
@@ -451,7 +451,7 @@ class _TrendsTabState extends State<_TrendsTab> {
                       ?.copyWith(color: AppColors.secondaryText),
                   textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: _fetch, child: const Text('Retry')),
+              OutlinedButton(onPressed: _fetch, child: Text(avaraTr('Retry'))),
             ],
           ),
         ),
@@ -466,7 +466,7 @@ class _TrendsTabState extends State<_TrendsTab> {
           children: [
             Expanded(
               child: _FilterDropdown<String>(
-                label: 'Timeframe',
+                label: avaraTr('Timeframe'),
                 value: _timeframe,
                 items: const ['Weekly', 'Monthly'],
                 onChanged: (v) {
@@ -479,7 +479,7 @@ class _TrendsTabState extends State<_TrendsTab> {
             const SizedBox(width: 12),
             Expanded(
               child: _FilterDropdown<String>(
-                label: 'Category',
+                label: avaraTr('Category'),
                 value: _category,
                 items: _kExpenseCategories,
                 onChanged: (v) {
@@ -511,7 +511,7 @@ class _TrendsTabState extends State<_TrendsTab> {
         ),
         const SizedBox(height: 12),
         _expenses.isEmpty
-            ? _NoDataCard(message: 'No expense data for this filter.')
+            ? _NoDataCard(message: avaraTr('No expense data for this filter.'))
             : AvaraSurfaceCard(
                 backgroundColor: AppColors.white,
                 child: _BarChart(
@@ -525,7 +525,7 @@ class _TrendsTabState extends State<_TrendsTab> {
               ),
         const SizedBox(height: 28),
         // --- Mood line chart ---
-        Text('Mood Trend (1–5)',
+        Text(avaraTr('Mood Trend (1–5)'),
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(
@@ -539,7 +539,7 @@ class _TrendsTabState extends State<_TrendsTab> {
         ),
         const SizedBox(height: 12),
         _moodPoints.isEmpty
-            ? _NoDataCard(message: 'No mood data logged yet.')
+            ? _NoDataCard(message: avaraTr('No mood data logged yet.'))
             : AvaraSurfaceCard(
                 backgroundColor: AppColors.white,
                 child: _LineChart(
@@ -836,7 +836,7 @@ Output format (strict JSON, no markdown): {"wellness":"...","habits":"...","spen
           ),
         ),
         const SizedBox(height: 20),
-        Text('Weekly Insights',
+        Text(avaraTr('Weekly Insights'),
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 14),
 
@@ -855,14 +855,14 @@ Output format (strict JSON, no markdown): {"wellness":"...","habits":"...","spen
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Could not generate AI insights.',
+                        Text(avaraTr('Could not generate AI insights.'),
                             style: Theme.of(context).textTheme.titleSmall),
                         Text(_globalError!,
                             style: Theme.of(context).textTheme.bodySmall),
                         const SizedBox(height: 8),
                         TextButton(
                           onPressed: _generateInsights,
-                          child: const Text('Try again'),
+                          child: Text(avaraTr('Try again')),
                         ),
                       ],
                     ),
@@ -931,7 +931,7 @@ class _DynamicReflectionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(category.title,
+                Text(avaraTr(category.title),
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 4),
                 if (isLoading)
@@ -946,7 +946,7 @@ class _DynamicReflectionCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('Generating insight…',
+                      Text(avaraTr('Generating insight…'),
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall

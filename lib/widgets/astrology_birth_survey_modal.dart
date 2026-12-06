@@ -101,9 +101,9 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
 
   String get _headerBadge => switch (_lang) {
     AppLanguage.telugu => 'వేద జాతక సర్వే (${_currentStep + 1}/3)',
-    AppLanguage.tanglish => 'AVARA Birth Profile Survey (${_currentStep + 1}/3)',
+    AppLanguage.tanglish => 'Veda Jathaka Survey (${_currentStep + 1}/3)',
     AppLanguage.malayalam => 'ജാതക സർവേ (${_currentStep + 1}/3)',
-    AppLanguage.manglish => 'AVARA Birth Profile Survey (${_currentStep + 1}/3)',
+    AppLanguage.manglish => 'Jathaka Survey (${_currentStep + 1}/3)',
     AppLanguage.english => 'AVARA Birth Profile Survey (${_currentStep + 1}/3)',
   };
 
@@ -200,8 +200,10 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
         setState(() {
           _validationError = switch (_lang) {
             AppLanguage.telugu => 'దయచేసి మీ పుట్టిన తేదీని ఎంచుకోండి.',
+            AppLanguage.tanglish => 'Dayachesi mee puttina thedhi enchukondi.',
             AppLanguage.malayalam => 'ദയവായി ജനന തീയതി തിരഞ്ഞെടുക്കുക.',
-            _ => 'Please select your Date of Birth to continue.',
+            AppLanguage.manglish => 'Dayavayi janana theeyathi thiranjedukkoo.',
+            AppLanguage.english => 'Please select your Date of Birth to continue.',
           };
         });
         return;
@@ -220,8 +222,10 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
         setState(() {
           _validationError = switch (_lang) {
             AppLanguage.telugu => 'దయచేసి మీ పుట్టిన ప్రదేశాన్ని నమోదు చేయండి.',
+            AppLanguage.tanglish => 'Dayachesi mee puttina ooru peru namoju cheyandi.',
             AppLanguage.malayalam => 'ദയവായി ജനിച്ച സ്ഥലം നൽകുക.',
-            _ => 'Please enter or select your Place of Birth.',
+            AppLanguage.manglish => 'Dayavayi janicha sthalam nalkoo.',
+            AppLanguage.english => 'Please enter or select your Place of Birth.',
           };
         });
         return;
@@ -342,8 +346,10 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
                   child: Text(
                     switch (_lang) {
                       AppLanguage.telugu => 'తర్వాత',
+                      AppLanguage.tanglish => 'Tharuvaatha',
                       AppLanguage.malayalam => 'പിന്നീട്',
-                      _ => 'Skip for now',
+                      AppLanguage.manglish => 'Pinneedu',
+                      AppLanguage.english => 'Skip for now',
                     },
                     style: const TextStyle(color: AppColors.secondaryText, fontSize: 12),
                   ),
@@ -429,11 +435,7 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
                       ),
                     ),
                     child: Text(
-                      switch (_lang) {
-                        AppLanguage.telugu => 'వెనుకకు',
-                        AppLanguage.malayalam => 'പുറകോട്ട്',
-                        _ => 'Back',
-                      },
+                      avaraTr('Back'),
                       style: const TextStyle(color: AppColors.deepNavy),
                     ),
                   ),
@@ -463,13 +465,17 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
                             _currentStep == 2
                                 ? switch (_lang) {
                                     AppLanguage.telugu => 'జాతకం సేవ్ చేయండి',
+                                    AppLanguage.tanglish => 'Jathakam Save Cheyandi',
                                     AppLanguage.malayalam => 'സേവ് ചെയ്ത് തുടരുക',
-                                    _ => 'Save & Unlock Guidance',
+                                    AppLanguage.manglish => 'Save Cheythu Thudaroo',
+                                    AppLanguage.english => 'Save & Unlock Guidance',
                                   }
                                 : switch (_lang) {
                                     AppLanguage.telugu => 'కొనసాగించండి',
+                                    AppLanguage.tanglish => 'Munduku Vellandi',
                                     AppLanguage.malayalam => 'തുടരുക',
-                                    _ => 'Continue',
+                                    AppLanguage.manglish => 'Thudaruka',
+                                    AppLanguage.english => 'Continue',
                                   },
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
@@ -489,8 +495,10 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
         final formattedDate = _selectedDate == null
             ? switch (_lang) {
                 AppLanguage.telugu => 'పుట్టిన తేదీని ఎంచుకోవడానికి తాకండి',
+                AppLanguage.tanglish => 'Puttina thedhi enchukovadaniki nokkandi',
                 AppLanguage.malayalam => 'ജനന തീയതി തിരഞ്ഞെടുക്കാൻ തൊടുക',
-                _ => 'Tap to choose Date of Birth',
+                AppLanguage.manglish => 'Janana theeyathi thiranjedukkan thodoo',
+                AppLanguage.english => 'Tap to choose Date of Birth',
               }
             : '${_selectedDate!.day.toString().padLeft(2, '0')}-'
               '${_selectedDate!.month.toString().padLeft(2, '0')}-'
@@ -569,11 +577,13 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
         final formattedTime = _unknownTime
             ? switch (_lang) {
                 AppLanguage.telugu => 'సుమారు మధ్యాహ్నం 12:00 (సమయం తెలియదు)',
+                AppLanguage.tanglish => 'Sumaru Madhyahnam 12:00 (Samayam theliyadhu)',
                 AppLanguage.malayalam => 'ഏകദേശം ഉച്ചയ്ക്ക് 12:00 (സമയം അറിയില്ല)',
-                _ => 'Approximate 12:00 PM (Time unknown)',
+                AppLanguage.manglish => 'Ekadesham Ucha 12:00 (Samayam ariyilla)',
+                AppLanguage.english => 'Approximate 12:00 PM (Time unknown)',
               }
             : (_selectedTime == null
-                ? 'Tap to select Time of Birth'
+                ? avaraTr('Tap to select Time of Birth')
                 : '${_selectedTime!.hour.toString().padLeft(2, '0')}:'
                   '${_selectedTime!.minute.toString().padLeft(2, '0')}');
 
@@ -654,8 +664,10 @@ class _AstrologyBirthSurveyModalState extends State<AstrologyBirthSurveyModal> {
               title: Text(
                 switch (_lang) {
                   AppLanguage.telugu => 'నాకు ఖచ్చితమైన సమయం తెలియదు',
+                  AppLanguage.tanglish => 'Naaku khachitamaina samayam theliyadhu',
                   AppLanguage.malayalam => 'കൃത്യമായ ജനന സമയം അറിയില്ല',
-                  _ => "I don't know my exact birth time",
+                  AppLanguage.manglish => 'Krithyamaya janana samayam ariyilla',
+                  AppLanguage.english => "I don't know my exact birth time",
                 },
                 style: const TextStyle(
                   fontSize: 13,

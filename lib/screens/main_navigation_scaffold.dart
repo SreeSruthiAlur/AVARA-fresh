@@ -267,40 +267,116 @@ class _MainNavigationScaffoldState extends State<MainNavigationScaffold> {
               index: _currentIndex,
               children: screens,
             ),
-            bottomNavigationBar: Container(
-              decoration: BoxDecoration(
-                color: isSenior ? const Color(0xFFFFFDF5) : AppColors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: ageTheme.primaryAccent.withValues(alpha: 0.2),
-                    width: 1.2,
-                  ),
-                ),
-              ),
-              child: BottomNavigationBar(
-                currentIndex: _currentIndex,
-                type: BottomNavigationBarType.fixed,
-                selectedItemColor: ageTheme.primaryAccent,
-                unselectedItemColor: isSenior ? const Color(0xFF92400E) : AppColors.secondaryText,
-                backgroundColor: isSenior ? const Color(0xFFFFFDF5) : AppColors.white,
-                elevation: 0,
-                iconSize: isSenior ? 26 : 24,
-                selectedFontSize: isSenior ? 13 : 12,
-                unselectedFontSize: isSenior ? 11.5 : 11,
-                selectedLabelStyle: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: ageTheme.primaryAccent,
-                ),
-                onTap: (index) => setState(() => _currentIndex = index),
-                items: [
-                  for (final d in _destinations)
-                    BottomNavigationBarItem(
-                      icon: Icon(d.icon),
-                      activeIcon: Icon(d.activeIcon),
-                      label: tr(d.labelKey),
+            bottomNavigationBar: LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompactBar = constraints.maxWidth < 460;
+                if (isCompactBar) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: isSenior ? const Color(0xFFFFFDF5) : AppColors.white,
+                      border: Border(
+                        top: BorderSide(
+                          color: ageTheme.primaryAccent.withValues(alpha: 0.2),
+                          width: 1.2,
+                        ),
+                      ),
                     ),
-                ],
-              ),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                        child: Row(
+                          children: [
+                            for (int i = 0; i < _destinations.length; i++)
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () => setState(() => _currentIndex = i),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          i == _currentIndex
+                                              ? _destinations[i].activeIcon
+                                              : _destinations[i].icon,
+                                          size: isSenior ? 23 : 21,
+                                          color: i == _currentIndex
+                                              ? ageTheme.primaryAccent
+                                              : (isSenior
+                                                  ? const Color(0xFF92400E)
+                                                  : AppColors.secondaryText),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            tr(_destinations[i].labelKey),
+                                            maxLines: 1,
+                                            style: TextStyle(
+                                              fontSize: i == _currentIndex
+                                                  ? (isSenior ? 11.0 : 10.5)
+                                                  : (isSenior ? 10.5 : 10.0),
+                                              fontWeight: i == _currentIndex
+                                                  ? FontWeight.bold
+                                                  : FontWeight.w500,
+                                              color: i == _currentIndex
+                                                  ? ageTheme.primaryAccent
+                                                  : (isSenior
+                                                      ? const Color(0xFF92400E)
+                                                      : AppColors.secondaryText),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                return Container(
+                  decoration: BoxDecoration(
+                    color: isSenior ? const Color(0xFFFFFDF5) : AppColors.white,
+                    border: Border(
+                      top: BorderSide(
+                        color: ageTheme.primaryAccent.withValues(alpha: 0.2),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                  child: BottomNavigationBar(
+                    currentIndex: _currentIndex,
+                    type: BottomNavigationBarType.fixed,
+                    selectedItemColor: ageTheme.primaryAccent,
+                    unselectedItemColor: isSenior ? const Color(0xFF92400E) : AppColors.secondaryText,
+                    backgroundColor: isSenior ? const Color(0xFFFFFDF5) : AppColors.white,
+                    elevation: 0,
+                    iconSize: isSenior ? 26 : 24,
+                    selectedFontSize: isSenior ? 13 : 12,
+                    unselectedFontSize: isSenior ? 11.5 : 11,
+                    selectedLabelStyle: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: ageTheme.primaryAccent,
+                    ),
+                    onTap: (index) => setState(() => _currentIndex = index),
+                    items: [
+                      for (final d in _destinations)
+                        BottomNavigationBarItem(
+                          icon: Icon(d.icon),
+                          activeIcon: Icon(d.activeIcon),
+                          label: tr(d.labelKey),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         );

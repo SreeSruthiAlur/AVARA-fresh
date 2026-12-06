@@ -60,30 +60,36 @@ class TtsService extends ChangeNotifier {
 
   /// Speaks the given text aloud in the user's selected language.
   /// Automatically strips out raw markdown and technical tags.
+  /// Canonical spoken-voice language: Tanglish speaks Telugu voice, Manglish speaks Malayalam voice.
+  static AppLanguage canonicalVoiceLanguage(AppLanguage lang) {
+    return switch (lang) {
+      AppLanguage.tanglish => AppLanguage.telugu,
+      AppLanguage.manglish => AppLanguage.malayalam,
+      _ => lang,
+    };
+  }
+
   Future<void> speak(String text, {AppLanguage? language}) async {
     await init();
     final clean = _cleanForSpeech(text);
     if (clean.isEmpty) return;
 
-    final lang = language ?? AppLanguageService.instance.currentLanguage;
+    final lang = canonicalVoiceLanguage(
+      language ?? AppLanguageService.instance.currentLanguage,
+    );
 
     try {
       await _tts.stop();
 
-      // On Web, route Malayalam, Manglish, Telugu, and Tanglish through authentic neural Indian voices
+      // On Web, route Malayalam and Telugu (including Manglish/Tanglish unified to ml/te) through authentic neural Indian voices
       if (kIsWeb &&
-          (lang == AppLanguage.malayalam ||
-              lang == AppLanguage.manglish ||
-              lang == AppLanguage.telugu ||
-              lang == AppLanguage.tanglish)) {
+          (lang == AppLanguage.malayalam || lang == AppLanguage.telugu)) {
         _currentlySpeakingText = text;
         _isSpeaking = true;
         notifyListeners();
         final langCode = switch (lang) {
           AppLanguage.malayalam => 'ml',
-          AppLanguage.manglish => 'manglish',
           AppLanguage.telugu => 'te',
-          AppLanguage.tanglish => 'tanglish',
           _ => 'en',
         };
         playDynamicTtsWeb(clean, langCode);
@@ -151,16 +157,19 @@ class TtsService extends ChangeNotifier {
     required String langCode, // 'en', 'te', 'tanglish', 'ml', 'manglish'
     required String fallbackText,
   }) async {
-    final lang = switch (langCode) {
+    final normalizedCode = switch (langCode) {
+      'tanglish' => 'te',
+      'manglish' => 'ml',
+      _ => langCode,
+    };
+    final lang = switch (normalizedCode) {
       'te' => AppLanguage.telugu,
-      'tanglish' => AppLanguage.tanglish,
       'ml' => AppLanguage.malayalam,
-      'manglish' => AppLanguage.manglish,
       _ => AppLanguage.english,
     };
 
     if (kIsWeb) {
-      playTranslationAudioWeb(mantraKey, langCode);
+      playTranslationAudioWeb(mantraKey, normalizedCode);
       _isSpeaking = true;
       _isSpeakingTranslation = true;
       _currentlySpeakingText = fallbackText;

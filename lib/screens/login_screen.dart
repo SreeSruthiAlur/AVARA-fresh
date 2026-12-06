@@ -507,7 +507,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
-                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                tooltip: avaraTr(_obscurePassword ? 'Show password' : 'Hide password'),
               ),
             ),
             validator: (v) {
