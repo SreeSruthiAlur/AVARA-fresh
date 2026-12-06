@@ -101,7 +101,7 @@ class _HealthAddEntryScreenState extends State<HealthAddEntryScreen> {
       await HealthService.instance.addEntry(entry);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Wellness check-in recorded'),
+        content: Text(avaraTr('Wellness check-in recorded')),
         backgroundColor: AppColors.tealBlue,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -119,9 +119,9 @@ class _HealthAddEntryScreenState extends State<HealthAddEntryScreen> {
       ));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Unexpected error. Please try again.'),
-        backgroundColor: Color(0xFFD32F2F),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(avaraTr('Unexpected error. Please try again.')),
+        backgroundColor: const Color(0xFFD32F2F),
         behavior: SnackBarBehavior.floating,
       ));
     } finally {
@@ -135,162 +135,167 @@ class _HealthAddEntryScreenState extends State<HealthAddEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text('Log Wellness',
-            style: Theme.of(context).textTheme.titleLarge),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: AppColors.deepNavy),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AvaraSurfaceCard(
-                  backgroundColor: AppColors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Date
-                      InkWell(
-                        onTap: _pickDate,
-                        borderRadius:
-                            BorderRadius.circular(AppTheme.buttonRadius),
-                        child: InputDecorator(
-                          decoration: const InputDecoration(
-                            labelText: 'Date',
-                            prefixIcon: Icon(Icons.calendar_today_outlined,
-                                color: AppColors.secondaryText),
-                          ),
-                          child: Text(_formattedDate,
-                              style: Theme.of(context).textTheme.bodyMedium),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      // Mood picker
-                      _SectionLabel(label: 'How are you feeling?'),
-                      const SizedBox(height: 10),
-                      _MoodSelector(
-                        selected: _selectedMood,
-                        onChanged: (mood, score) => setState(() {
-                          _selectedMood = mood;
-                          _moodScore = score;
-                        }),
-                      ),
-                      const SizedBox(height: 20),
-                      // Energy level slider
-                      _SectionLabel(
-                          label:
-                              'Energy Level — $_energyLevel / 5'),
-                      Slider(
-                        value: _energyLevel.toDouble(),
-                        min: 1,
-                        max: 5,
-                        divisions: 4,
-                        activeColor: AppColors.tealBlue,
-                        inactiveColor: AppColors.border,
-                        onChanged: (v) =>
-                            setState(() => _energyLevel = v.toInt()),
-                      ),
-                      const SizedBox(height: 8),
-                      // Sleep hours
-                      TextFormField(
-                        controller: _sleepController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Sleep Hours (optional)',
-                          hintText: 'e.g. 7.5',
-                          prefixIcon: Icon(Icons.bedtime_outlined,
-                              color: AppColors.secondaryText),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return null;
-                          final n = double.tryParse(v.trim());
-                          if (n == null || n < 0 || n > 24) {
-                            return 'Enter a value between 0 and 24';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      // Activity minutes
-                      TextFormField(
-                        controller: _activityController,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Activity Minutes (optional)',
-                          hintText: 'e.g. 30',
-                          prefixIcon: Icon(Icons.directions_walk_outlined,
-                              color: AppColors.secondaryText),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return null;
-                          final n = int.tryParse(v.trim());
-                          if (n == null || n < 0) {
-                            return 'Enter a valid number of minutes';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      // Wellness goal
-                      TextFormField(
-                        controller: _goalsController,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Wellness Goal (optional)',
-                          hintText: 'e.g. Drink 2L water',
-                          prefixIcon: Icon(Icons.track_changes,
-                              color: AppColors.secondaryText),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      // Notes
-                      TextFormField(
-                        controller: _notesController,
-                        maxLines: 3,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: AppLanguageService.instance.tr('health_notes'),
-                          hintText: AppLanguageService.instance.tr('health_notes_hint'),
-                          prefixIcon: const Icon(Icons.notes_outlined,
-                              color: AppColors.secondaryText),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-                SizedBox(
-                  height: AppTheme.buttonHeight,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2.5),
-                          )
-                        : Text(AppLanguageService.instance.tr('btn_save')),
-                  ),
-                ),
-              ],
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(avaraTr('Log Wellness'),
+                style: Theme.of(context).textTheme.titleLarge),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 20, color: AppColors.deepNavy),
+              onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),
-        ),
-      ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AvaraSurfaceCard(
+                      backgroundColor: AppColors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Date
+                          InkWell(
+                            onTap: _pickDate,
+                            borderRadius:
+                                BorderRadius.circular(AppTheme.buttonRadius),
+                            child: InputDecorator(
+                              decoration: InputDecoration(
+                                labelText: avaraTr('Date'),
+                                prefixIcon: const Icon(Icons.calendar_today_outlined,
+                                    color: AppColors.secondaryText),
+                              ),
+                              child: Text(_formattedDate,
+                                  style: Theme.of(context).textTheme.bodyMedium),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          // Mood picker
+                          _SectionLabel(label: avaraTr('How are you feeling?')),
+                          const SizedBox(height: 10),
+                          _MoodSelector(
+                            selected: _selectedMood,
+                            onChanged: (mood, score) => setState(() {
+                              _selectedMood = mood;
+                              _moodScore = score;
+                            }),
+                          ),
+                          const SizedBox(height: 20),
+                          // Energy level slider
+                          _SectionLabel(
+                              label:
+                                  '${AppLanguageService.instance.tr("health_energy")} — $_energyLevel / 5'),
+                          Slider(
+                            value: _energyLevel.toDouble(),
+                            min: 1,
+                            max: 5,
+                            divisions: 4,
+                            activeColor: AppColors.tealBlue,
+                            inactiveColor: AppColors.border,
+                            onChanged: (v) =>
+                                setState(() => _energyLevel = v.toInt()),
+                          ),
+                          const SizedBox(height: 8),
+                          // Sleep hours
+                          TextFormField(
+                            controller: _sleepController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: avaraTr('Sleep Hours (optional)'),
+                              hintText: '7.5',
+                              prefixIcon: const Icon(Icons.bedtime_outlined,
+                                  color: AppColors.secondaryText),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) return null;
+                              final n = double.tryParse(v.trim());
+                              if (n == null || n < 0 || n > 24) {
+                                return '0 - 24';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          // Activity minutes
+                          TextFormField(
+                            controller: _activityController,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: avaraTr('Activity Minutes (optional)'),
+                              hintText: '30',
+                              prefixIcon: const Icon(Icons.directions_walk_outlined,
+                                  color: AppColors.secondaryText),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) return null;
+                              final n = int.tryParse(v.trim());
+                              if (n == null || n < 0) {
+                                return '0+';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          // Wellness goal
+                          TextFormField(
+                            controller: _goalsController,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: avaraTr('Wellness Goal (optional)'),
+                              hintText: '2L',
+                              prefixIcon: const Icon(Icons.track_changes,
+                                  color: AppColors.secondaryText),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          // Notes
+                          TextFormField(
+                            controller: _notesController,
+                            maxLines: 3,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(
+                              labelText: AppLanguageService.instance.tr('health_notes'),
+                              hintText: AppLanguageService.instance.tr('health_notes_hint'),
+                              prefixIcon: const Icon(Icons.notes_outlined,
+                                  color: AppColors.secondaryText),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      height: AppTheme.buttonHeight,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _submit,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2.5),
+                              )
+                            : Text(AppLanguageService.instance.tr('btn_save')),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -321,7 +326,7 @@ class _MoodSelector extends StatelessWidget {
         for (final item in _items)
           _MoodChip(
             emoji: item.emoji,
-            label: item.label,
+            label: avaraTr(item.label),
             isSelected: selected == item.label,
             onTap: () => onChanged(item.label, item.score),
           ),

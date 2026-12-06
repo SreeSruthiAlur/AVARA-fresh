@@ -167,7 +167,7 @@ class _HealthScreenState extends State<HealthScreen> {
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _refresh,
-            tooltip: 'Refresh',
+            tooltip: avaraTr('Refresh'),
           ),
         ],
       ),
@@ -403,10 +403,10 @@ class _CheckInPrompt extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Record Today\'s Wellness',
+                Text(avaraTr('Log Today'),
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 2),
-                Text('How are you feeling physically and mentally today?',
+                Text(avaraTr('How are you feeling physically and mentally today?'),
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
@@ -518,17 +518,17 @@ class _EntryTile extends StatelessWidget {
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16)),
-          title: const Text('Delete Entry'),
-          content: const Text(
-              'Remove this wellness record? This cannot be undone.'),
+          title: Text(avaraTr('Delete Entry')),
+          content: Text(
+              avaraTr('Remove this transaction? This cannot be undone.')),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+                child: Text(avaraTr('Cancel'))),
             TextButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete',
-                    style: TextStyle(color: Color(0xFFD32F2F)))),
+                child: Text(avaraTr('Delete'),
+                    style: const TextStyle(color: Color(0xFFD32F2F)))),
           ],
         ),
       );
@@ -573,10 +573,10 @@ class _EmptyEntries extends StatelessWidget {
           const Icon(Icons.self_improvement,
               size: 48, color: AppColors.border),
           const SizedBox(height: 12),
-          Text('No check-ins yet',
+          Text(avaraTr('No check-ins yet'),
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          Text('Tap "Log Today" to start tracking your wellness.',
+          Text(avaraTr('How are you feeling physically and mentally today?'),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -586,7 +586,7 @@ class _EmptyEntries extends StatelessWidget {
           TextButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('Log First Check-in'),
+            label: Text(avaraTr('Log First Check-in')),
           ),
         ],
       ),
@@ -620,7 +620,7 @@ class _ErrorView extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(avaraTr('Retry')),
             ),
           ],
         ),

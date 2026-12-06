@@ -27,7 +27,7 @@ class AgeAdaptiveHeaderGraphic extends StatefulWidget {
   });
 
   final AgeGroup ageGroup;
-  final double height;
+  final double? height;
 
   @override
   State<AgeAdaptiveHeaderGraphic> createState() =>
@@ -55,23 +55,27 @@ class _AgeAdaptiveHeaderGraphicState extends State<AgeAdaptiveHeaderGraphic>
 
   @override
   Widget build(BuildContext context) {
+    final content = ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: AnimatedBuilder(
+        animation: _animController,
+        builder: (context, _) {
+          return CustomPaint(
+            painter: _AgeGraphicPainter(
+              ageGroup: widget.ageGroup,
+              animValue: _animController.value,
+            ),
+          );
+        },
+      ),
+    );
+    if (widget.height == null) {
+      return SizedBox.expand(child: content);
+    }
     return SizedBox(
       height: widget.height,
       width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: AnimatedBuilder(
-          animation: _animController,
-          builder: (context, _) {
-            return CustomPaint(
-              painter: _AgeGraphicPainter(
-                ageGroup: widget.ageGroup,
-                animValue: _animController.value,
-              ),
-            );
-          },
-        ),
-      ),
+      child: content,
     );
   }
 }
@@ -113,15 +117,15 @@ class _AgeGraphicPainter extends CustomPainter {
     canvas.drawRect(rect, bgPaint);
 
     final linePaint = Paint()
-      ..color = Colors.cyanAccent.withValues(alpha: 0.4)
-      ..strokeWidth = 1.6
+      ..color = Colors.cyanAccent.withValues(alpha: 0.28)
+      ..strokeWidth = 1.4
       ..style = PaintingStyle.stroke;
 
     final starPaint = Paint()
-      ..color = Colors.white
+      ..color = Colors.white.withValues(alpha: 0.65)
       ..style = PaintingStyle.fill;
 
-    // Drifting background cyber particles
+    // Drifting background cyber particles (kept subtle so overlaid text stays crisp)
     for (int i = 0; i < 9; i++) {
       final px = (size.width * ((i * 0.12 + animValue * 0.15) % 1.0));
       final py = (size.height * ((i * 0.23 + (1.0 - animValue) * 0.1) % 1.0));
@@ -129,17 +133,17 @@ class _AgeGraphicPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(px, py),
         pRadius,
-        Paint()..color = Colors.cyanAccent.withValues(alpha: 0.35 + 0.25 * math.sin(animValue * math.pi * 2 + i)),
+        Paint()..color = Colors.cyanAccent.withValues(alpha: 0.22 + 0.15 * math.sin(animValue * math.pi * 2 + i)),
       );
     }
 
-    // Orbital node points with gentle undulating motion
+    // Orbital node points concentrated toward the right/lower canvas away from headline text
     final points = [
-      Offset(size.width * 0.12, size.height * (0.32 + 0.04 * math.sin(animValue * math.pi * 2))),
-      Offset(size.width * 0.32, size.height * (0.68 + 0.03 * math.cos(animValue * math.pi * 2))),
-      Offset(size.width * 0.52, size.height * (0.24 + 0.04 * math.sin(animValue * math.pi * 2 + 1.2))),
-      Offset(size.width * 0.74, size.height * (0.64 + 0.03 * math.cos(animValue * math.pi * 2 + 2.1))),
-      Offset(size.width * 0.92, size.height * (0.36 + 0.04 * math.sin(animValue * math.pi * 2 + 3.0))),
+      Offset(size.width * 0.56, size.height * (0.28 + 0.04 * math.sin(animValue * math.pi * 2))),
+      Offset(size.width * 0.68, size.height * (0.68 + 0.03 * math.cos(animValue * math.pi * 2))),
+      Offset(size.width * 0.78, size.height * (0.24 + 0.04 * math.sin(animValue * math.pi * 2 + 1.2))),
+      Offset(size.width * 0.86, size.height * (0.64 + 0.03 * math.cos(animValue * math.pi * 2 + 2.1))),
+      Offset(size.width * 0.94, size.height * (0.36 + 0.04 * math.sin(animValue * math.pi * 2 + 3.0))),
     ];
 
     // Connect nodes with laser lines
@@ -468,16 +472,18 @@ class RadialEnergyGauge extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.pie_chart_outline_rounded, color: AppColors.blue, size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Holistic Self-Help Vitality Ring',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.deepNavy,
+              const Icon(Icons.pie_chart_outline_rounded, color: AppColors.blue, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  avaraTr('Holistic Self-Help Vitality Ring'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.deepNavy,
+                  ),
                 ),
               ),
             ],
@@ -521,13 +527,13 @@ class RadialEnergyGauge extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _legendItem(color: const Color(0xFF6C5CE7), label: 'Mind Calm', value: mindScore),
+                    _legendItem(color: const Color(0xFF6C5CE7), label: avaraTr('Mind Calm'), value: mindScore),
                     const SizedBox(height: 6),
-                    _legendItem(color: const Color(0xFF00B894), label: 'Vitality', value: vitalityScore),
+                    _legendItem(color: const Color(0xFF00B894), label: avaraTr('Vitality'), value: vitalityScore),
                     const SizedBox(height: 6),
-                    _legendItem(color: const Color(0xFFE17055), label: 'Habit Mastery', value: habitScore),
+                    _legendItem(color: const Color(0xFFE17055), label: avaraTr('Habit Mastery'), value: habitScore),
                     const SizedBox(height: 6),
-                    _legendItem(color: const Color(0xFF0984E3), label: 'Mindful Wealth', value: wealthScore),
+                    _legendItem(color: const Color(0xFF0984E3), label: avaraTr('Mindful Wealth'), value: wealthScore),
                   ],
                 ),
               ),
@@ -626,40 +632,49 @@ class CircadianWaveformChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.show_chart_rounded, color: Color(0xFF00B894), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Circadian Energy Waveform',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.show_chart_rounded, color: Color(0xFF00B894), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('Circadian Energy Waveform'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              Text(
-                'Optimal Flow: Peak Focus at 10 AM',
-                style: TextStyle(fontSize: 11, color: Color(0xFF00B894), fontWeight: FontWeight.bold),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  avaraTr('Optimal Flow: Peak Focus at 10 AM'),
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF00B894), fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
           const _CircadianWaveGraphWidget(),
           const SizedBox(height: 8),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('6 AM (Dawn)', style: TextStyle(fontSize: 10, color: AppColors.secondaryText)),
-              Text('10 AM (Peak Focus)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.deepNavy)),
-              Text('2 PM (Calm)', style: TextStyle(fontSize: 10, color: AppColors.secondaryText)),
-              Text('6 PM (Reflection)', style: TextStyle(fontSize: 10, color: AppColors.secondaryText)),
-              Text('10 PM (Sleep)', style: TextStyle(fontSize: 10, color: AppColors.secondaryText)),
+              Expanded(child: Text(avaraTr('6 AM (Dawn)'), style: const TextStyle(fontSize: 9.5, color: AppColors.secondaryText))),
+              Expanded(child: Text(avaraTr('10 AM (Peak Focus)'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: AppColors.deepNavy))),
+              Expanded(child: Text(avaraTr('2 PM (Calm)'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 9.5, color: AppColors.secondaryText))),
+              Expanded(child: Text(avaraTr('6 PM (Reflection)'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 9.5, color: AppColors.secondaryText))),
+              Expanded(child: Text(avaraTr('10 PM (Sleep)'), textAlign: TextAlign.end, style: const TextStyle(fontSize: 9.5, color: AppColors.secondaryText))),
             ],
           ),
         ],
@@ -684,16 +699,18 @@ class PlanetaryHarmonyRadar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.hub_rounded, color: Color(0xFF6C5CE7), size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Planetary Harmony Matrix',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                  color: AppColors.deepNavy,
+              const Icon(Icons.hub_rounded, color: Color(0xFF6C5CE7), size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  avaraTr('Planetary Harmony Matrix'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.deepNavy,
+                  ),
                 ),
               ),
             ],
@@ -707,10 +724,10 @@ class PlanetaryHarmonyRadar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Center(
+          Center(
             child: Text(
-              'High Mercury & Jupiter Alignment: Exceptional day for studies and decision making.',
-              style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontStyle: FontStyle.italic),
+              avaraTr('High Mercury & Jupiter Alignment: Exceptional day for studies and decision making.'),
+              style: const TextStyle(fontSize: 11, color: AppColors.secondaryText, fontStyle: FontStyle.italic),
               textAlign: TextAlign.center,
             ),
           ),
@@ -846,35 +863,39 @@ class _MindfulBreathingAuraWidgetState extends State<MindfulBreathingAuraWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: theme.primaryAccent.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: theme.primaryAccent.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.air_rounded, color: theme.primaryAccent, size: 20),
                     ),
-                    child: Icon(Icons.air_rounded, color: theme.primaryAccent, size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Mindful Aura & Breath Harmony',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14.5,
-                          color: AppColors.deepNavy,
-                        ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            avaraTr('Mindful Aura & Breath Harmony'),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14.5,
+                              color: AppColors.deepNavy,
+                            ),
+                          ),
+                          Text(
+                            avaraTr('4-second rhythmic vagal reset'),
+                            style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '4-second rhythmic vagal reset',
-                        style: TextStyle(fontSize: 11, color: AppColors.secondaryText),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
               IconButton(
                 onPressed: _togglePlay,
@@ -883,7 +904,7 @@ class _MindfulBreathingAuraWidgetState extends State<MindfulBreathingAuraWidget>
                   color: theme.primaryAccent,
                   size: 26,
                 ),
-                tooltip: _isPlaying ? 'Pause Breathing' : 'Resume Breathing',
+                tooltip: avaraTr(_isPlaying ? 'Pause Breathing' : 'Resume Breathing'),
               ),
             ],
           ),
@@ -894,7 +915,7 @@ class _MindfulBreathingAuraWidgetState extends State<MindfulBreathingAuraWidget>
               builder: (context, _) {
                 final progress = _controller.value;
                 final isInhaling = _controller.status == AnimationStatus.forward;
-                final instruction = isInhaling ? 'Inhale Peace...' : 'Release Tension...';
+                final instruction = avaraTr(isInhaling ? 'Inhale Peace...' : 'Release Tension...');
 
                 return Column(
                   children: [
@@ -939,7 +960,7 @@ class _MindfulBreathingAuraWidgetState extends State<MindfulBreathingAuraWidget>
           const SizedBox(height: 10),
           Center(
             child: Text(
-              'Aligns heart-rate variability (HRV) and calms prefrontal cortex activity.',
+              avaraTr('Aligns heart-rate variability (HRV) and calms prefrontal cortex activity.'),
               style: TextStyle(
                 fontSize: 11,
                 color: AppColors.secondaryText.withValues(alpha: 0.9),
@@ -1108,20 +1129,25 @@ class _ZodiacCelestialOrbitWidgetState extends State<ZodiacCelestialOrbitWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.stars_rounded, color: Color(0xFFFFD700), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Celestial Navagraha Orbit Matrix',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Colors.white,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.stars_rounded, color: Color(0xFFFFD700), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('Celestial Navagraha Orbit Matrix'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1129,9 +1155,9 @@ class _ZodiacCelestialOrbitWidgetState extends State<ZodiacCelestialOrbitWidget>
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white24),
                 ),
-                child: const Text(
-                  'Live Celestial Flow',
-                  style: TextStyle(fontSize: 10, color: Color(0xFFFFD700), fontWeight: FontWeight.bold),
+                child: Text(
+                  avaraTr('Live Celestial Flow'),
+                  style: const TextStyle(fontSize: 10, color: Color(0xFFFFD700), fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -1315,20 +1341,25 @@ class _NeuralSynapseGrowthMapState extends State<NeuralSynapseGrowthMap>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.psychology_rounded, color: Color(0xFF6C5CE7), size: 22),
-                  SizedBox(width: 8),
-                  Text(
-                    'Neural Pathway Synapse Network',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.psychology_rounded, color: Color(0xFF6C5CE7), size: 22),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('Neural Pathway Synapse Network'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -1366,9 +1397,9 @@ class _NeuralSynapseGrowthMapState extends State<NeuralSynapseGrowthMap>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _metricPill(label: 'Tracked Habits', value: '${widget.habitCount} active'),
-              _metricPill(label: 'Current Streak', value: '🔥 ${widget.activeStreak} days'),
-              _metricPill(label: 'Automaticity', value: widget.neuralScore > 70 ? 'High' : 'Building'),
+              Expanded(child: _metricPill(label: avaraTr('Tracked Habits'), value: '${widget.habitCount}')),
+              Expanded(child: _metricPill(label: avaraTr('Current Streak'), value: '🔥 ${widget.activeStreak}')),
+              Expanded(child: _metricPill(label: avaraTr('Automaticity'), value: avaraTr(widget.neuralScore > 70 ? 'High' : 'Building'))),
             ],
           ),
         ],
@@ -1600,51 +1631,62 @@ class _FlowConduitConnectorState extends State<FlowConduitConnector>
           AgeGroup.senior => const Color(0xFFD97706),
         };
 
-    return SizedBox(
-      height: widget.height,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: widget.height),
       child: AnimatedBuilder(
         animation: _animController,
         builder: (context, _) {
-          return CustomPaint(
-            painter: _ConduitLinePainter(
-              color: color,
-              animValue: _animController.value,
-            ),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4.5),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: color.withValues(alpha: 0.45), width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.16),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.keyboard_double_arrow_down_rounded, size: 13, color: color),
-                    const SizedBox(width: 5),
-                    Text(
-                      widget.title,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Icon(Icons.keyboard_double_arrow_down_rounded, size: 13, color: color),
-                  ],
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _ConduitLinePainter(
+                    color: color,
+                    animValue: _animController.value,
+                  ),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color.withValues(alpha: 0.45), width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.16),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.keyboard_double_arrow_down_rounded, size: 13, color: color),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          widget.title,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: color,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Icon(Icons.keyboard_double_arrow_down_rounded, size: 13, color: color),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -1807,64 +1849,64 @@ class _ConnectedPillarsNexusWidgetState
       case AppLanguage.tanglish:
         return [
           {
-            'name': 'Astrology',
-            'role': 'Cosmic & Circadian Clock',
+            'name': 'Jathakam',
+            'role': 'Kala & Nakshatra Gadiyaram',
             'color': const Color(0xFF6C5CE7),
             'icon': Icons.nightlight_round,
-            'fedFrom': 'Insights (Soul Alignment & Balance)',
-            'feedsInto': 'Health (Sleep & Nutrition Hours)',
-            'synergy': 'Sun & Moon positions base chesukuni peak focus time (10 AM - 1:30 PM) ni guide chestundi.',
-            'connectsTo': 'Health ki correct sleep timings and nutrition rhythm istundi.',
-            'practicalImpact': 'Cosmic hours lo unte mental fatigue taggi naturally active ga untaru.',
-            'nextName': 'Health',
+            'fedFrom': 'Pragathi (Athma Sankalpam & Samatulya)',
+            'feedsInto': 'Aarogyam (Nidra & Bhojana Velalu)',
+            'synergy': 'Surya, Chandra sthithula batti udayapu ekagrata velalu (10 AM - 1:30 PM) chupisthundi.',
+            'connectsTo': 'Aarogyaniki saraina nidra velalu, jeernakriya samayalu isthundi.',
+            'practicalImpact': 'Saraina velallo jeevisthe medadu alasata 35% thaggi sahajashakthi peruguthundi.',
+            'nextName': 'Aarogyam',
           },
           {
-            'name': 'Health',
-            'role': 'Body Energy & Ayurveda',
+            'name': 'Aarogyam',
+            'role': 'Shareera Shakti & Ayurveda',
             'color': const Color(0xFF00CEC9),
             'icon': Icons.favorite_rounded,
-            'fedFrom': 'Astrology (Circadian Sleep Cycles)',
-            'feedsInto': 'Habits (Willpower & Routine Energy)',
-            'synergy': 'Pitta-Kapha balance, deep rest and hydration tho body vitality ni boost chestundi.',
-            'connectsTo': 'Daily habits consistent ga cheyadaniki solid physical willpower istundi.',
-            'practicalImpact': 'Good sleep valla morning study and work blocks lo 100% focus untundi.',
-            'nextName': 'Habits',
+            'fedFrom': 'Jathakam (Dinacharya Nidra Velalu)',
+            'feedsInto': 'Alavatlu (Sadhana & Ekagrata Balam)',
+            'synergy': 'Pitta-Kapha samatulya, gaadha nidra & neeru tho shareera balanni penchuthundi.',
+            'connectsTo': 'Rojuwari alavatlu kramashikshanatho cheyadaniki mano-balam isthundi.',
+            'practicalImpact': 'Manchi nidra valla udayam chaduvu & pani lo 100% ekagrata untundi.',
+            'nextName': 'Alavatlu',
           },
           {
-            'name': 'Habits',
-            'role': 'Daily Sadhana & Focus',
+            'name': 'Alavatlu',
+            'role': 'Dainandina Sadhana & Lakshyalu',
             'color': const Color(0xFFE17055),
             'icon': Icons.track_changes_rounded,
-            'fedFrom': 'Health (High Energy & Mental Rest)',
-            'feedsInto': 'Finance (Self-Control & Mindful Spending)',
-            'synergy': '25-minute Pomodoro focus sprints and evening routines tho mind ni train chestundi.',
-            'connectsTo': 'Stress-spending ni stop chesi financial peace ni protect chestundi.',
-            'practicalImpact': 'Mindful routines valla impulsive online shopping aagi money save avtundi.',
-            'nextName': 'Finance',
+            'fedFrom': 'Aarogyam (Shareeraka Shakti & Prashanthatha)',
+            'feedsInto': 'Kharchulu (Niyantrana & Viveka Vyayam)',
+            'synergy': '25 nimishala ekagrata & manchi dinacharya tho medadunu balaparusthundi.',
+            'connectsTo': 'Othidi valla vache anavasara kharchulu aapi aarthika shanthini kapaduthundi.',
+            'practicalImpact': 'Sthiramina alavatlu online shopping aapi nelaku ₹12,000+ aada chesthayi.',
+            'nextName': 'Kharchulu',
           },
           {
-            'name': 'Finance',
-            'role': 'Mindful Wealth & Budget',
+            'name': 'Kharchulu',
+            'role': 'Viveka Sampada & Podupu',
             'color': const Color(0xFF00B894),
             'icon': Icons.account_balance_wallet_rounded,
-            'fedFrom': 'Habits (Discipline & Contentment)',
-            'feedsInto': 'Insights (Peace of Mind & Life Score)',
-            'synergy': 'Disciplined monthly budgeting and 24-hr cooling pause financial freedom istundi.',
-            'connectsTo': 'Money tension teesesi peaceful meditation and self-insights ki scope istundi.',
-            'practicalImpact': 'No financial worry leads to deeper restful sleep and anxiety-free life.',
-            'nextName': 'Insights',
+            'fedFrom': 'Alavatlu (Atmanigraham & Santhrupti)',
+            'feedsInto': 'Pragathi (Manashanthi & Jeevita Sthiti)',
+            'synergy': 'Kramashikshanatho budget mariyu 24-gantala aalochana aarthika swechha isthundi.',
+            'connectsTo': 'Dabbu chintalu tholaginchi prashantha dhyanam & parikshanaku avakasham isthundi.',
+            'practicalImpact': 'Aarthika bhayam lekapovadam valla gaadha nidra & santhosham labhisthayi.',
+            'nextName': 'Pragathi',
           },
           {
-            'name': 'Insights',
-            'role': 'Holistic Life Synthesis',
+            'name': 'Pragathi',
+            'role': 'Samagra Jeevita Samatulya',
             'color': const Color(0xFFE84393),
             'icon': Icons.auto_graph_rounded,
-            'fedFrom': 'Finance (Financial Stability & Peace)',
-            'feedsInto': 'Astrology (Full Karmic Alignment)',
-            'synergy': 'Anni 4 pillars data ni analyze chesi 88% Life Harmony Index generate chestundi.',
-            'connectsTo': 'Life growth ni karmic evolution tho re-align chesi circle complete chestundi.',
-            'practicalImpact': 'Tracking your overall harmony keeps you peaceful and balanced every single day.',
-            'nextName': 'Astrology',
+            'fedFrom': 'Kharchulu (Aarthika Bhadratha & Shanthi)',
+            'feedsInto': 'Jathakam (Athma Karma Samayojanam)',
+            'synergy': 'Anni 4 vibhagalanu kalipi mee 88% Samagra Jeevita Suchika ni lekkisthundi.',
+            'connectsTo': 'Mee pragathini karma vikasam tho malli kalipi jeevana chakram poorthi chesthundi.',
+            'practicalImpact': 'Prathi roju mee samatulya sthiti chusukunte prashanthamga munduku veltharu.',
+            'nextName': 'Jathakam',
           },
         ];
       case AppLanguage.malayalam:
@@ -1931,6 +1973,68 @@ class _ConnectedPillarsNexusWidgetState
           },
         ];
       case AppLanguage.manglish:
+        return [
+          {
+            'name': 'Jyothisham',
+            'role': 'Kala & Nakshathra Gadiyaram',
+            'color': const Color(0xFF6C5CE7),
+            'icon': Icons.nightlight_round,
+            'fedFrom': 'Ulkazhchakal (Athmeeya Samanvayam)',
+            'feedsInto': 'Aarogyam (Urakkavum Dinacharyayum)',
+            'synergy': 'Surya-Chandra nilaykku anusarichu ekagrathayulla samayam (10 AM - 1:30 PM) kaanikkunnu.',
+            'connectsTo': 'Aarogyathinu anuyojyamaya urakka samayavum bhakshana kramavum nalkunnu.',
+            'practicalImpact': 'Prakrithi thalamode jeevichal manasika unmesham 35% koodum.',
+            'nextName': 'Aarogyam',
+          },
+          {
+            'name': 'Aarogyam',
+            'role': 'Shareera Oorjjavum Ayurvedavum',
+            'color': const Color(0xFF00CEC9),
+            'icon': Icons.favorite_rounded,
+            'fedFrom': 'Jyothisham (Jaiva Urakka Samayam)',
+            'feedsInto': 'Sheelangal (Divasari Ichashakthi)',
+            'synergy': 'Pitta-Kapha santhulanavum nalla urakkavum nalki shareerathinu balam nalkunnu.',
+            'connectsTo': 'Divasari sheelangal mudangathe palikkan manakkuruthi nalkunnu.',
+            'practicalImpact': 'Nalla urakkavum vellavum ravile padhanathinum jolikkum mikacha oorjjam nalkum.',
+            'nextName': 'Sheelangal',
+          },
+          {
+            'name': 'Sheelangal',
+            'role': 'Divasari Sadhanayum Lakshyangalum',
+            'color': const Color(0xFFE17055),
+            'icon': Icons.track_changes_rounded,
+            'fedFrom': 'Aarogyam (Shareerika Balam & Shanthi)',
+            'feedsInto': 'Dhanakaryam (Chilavu Niyanthranam)',
+            'synergy': '25 nimisha ekagrathayum krithyamaya dinacharyayum masthishkathe shakthippeduthunnu.',
+            'connectsTo': 'Anavashya chilavukal ozhivaakki saambathika bhadratha kaakkunnu.',
+            'practicalImpact': 'Anavashya online shopping ozhivaakki masam ₹12,000+ laabhikkam.',
+            'nextName': 'Dhanakaryam',
+          },
+          {
+            'name': 'Dhanakaryam',
+            'role': 'Budget-um Sambathum',
+            'color': const Color(0xFF00B894),
+            'icon': Icons.account_balance_wallet_rounded,
+            'fedFrom': 'Sheelangal (Athmaniyanthranavum Samthripthiyum)',
+            'feedsInto': 'Ulkazhchakal (Manassamadhanam)',
+            'synergy': 'Krithyamaya budget-um chilavu niyanthranavum saambathika surakshithathvam urappakkunnu.',
+            'connectsTo': 'Saambathika aakulathakal maatti shanthamaya dhyanathinu vazhi thurakkunnu.',
+            'practicalImpact': 'Saambathika samadhanam urakkathinte nilavaravum santhoshavum koottum.',
+            'nextName': 'Ulkazhchakal',
+          },
+          {
+            'name': 'Ulkazhchakal',
+            'role': 'Jeevitha Santhulanam',
+            'color': const Color(0xFFE84393),
+            'icon': Icons.auto_graph_rounded,
+            'fedFrom': 'Dhanakaryam (Saambathika Samadhanam)',
+            'feedsInto': 'Jyothisham (Athmeeya Karma Chakram)',
+            'synergy': 'Naalu ghatakangaleyum cherkkuvaan 88% Samagra Jeevitha Soochika kanakkakkunnu.',
+            'connectsTo': 'Jeevitha vijayathe athmeeya valarchayumaayi bandhippichu chakram poorthiyakkunnu.',
+            'practicalImpact': 'Divasavum ningalude jeevitha santhulanam nokki samadhanathode munneroo.',
+            'nextName': 'Jyothisham',
+          },
+        ];
       case AppLanguage.english:
         return [
           {
@@ -2132,28 +2236,33 @@ class _ConnectedPillarsNexusWidgetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                    child: Center(
-                      child: Text(
-                        '$stepNum',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                      child: Center(
+                        child: Text(
+                          '$stepNum',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(current['icon'] as IconData, size: 18, color: color),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${current['name']} (${current['role']})',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: color),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Icon(current['icon'] as IconData, size: 18, color: color),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${current['name']} (${current['role']})',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: color),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -2227,49 +2336,55 @@ class _ConnectedPillarsNexusWidgetState
           // Header: Ecosystem title + 88% In Sync badge
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: activeColor.withValues(alpha: 0.14),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: activeColor.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.all_inclusive_rounded, color: activeColor, size: 22),
                     ),
-                    child: Icon(Icons.all_inclusive_rounded, color: activeColor, size: 22),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        switch (lang) {
-                          AppLanguage.telugu => 'జీవన సమగ్ర ప్రవాహం',
-                          AppLanguage.tanglish => 'Unified Life Ecosystem',
-                          AppLanguage.malayalam => 'സമഗ്ര ജീവിത പ്രവാഹം',
-                          AppLanguage.manglish => 'Unified Life Ecosystem',
-                          AppLanguage.english => 'Unified Life Ecosystem',
-                        },
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15.5,
-                          color: AppColors.deepNavy,
-                        ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            switch (lang) {
+                              AppLanguage.telugu => 'జీవన సమగ్ర ప్రవాహం',
+                              AppLanguage.tanglish => 'Samagra Jeevita Pravaham',
+                              AppLanguage.malayalam => 'സമഗ്ര ജീവിത പ്രവാഹം',
+                              AppLanguage.manglish => 'Samagra Jeevitha Pravaham',
+                              AppLanguage.english => 'Unified Life Ecosystem',
+                            },
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15.5,
+                              color: AppColors.deepNavy,
+                            ),
+                          ),
+                          Text(
+                            switch (lang) {
+                              AppLanguage.telugu => '5 విభాగాలు అనుసంధానమై నిరంతరం ప్రవహిస్తాయి',
+                              AppLanguage.tanglish => '5 vibhagalu kalisi nirantharamga nadusthayi',
+                              AppLanguage.malayalam => '5 ഘടകങ്ങളും പരസ്പരം ബന്ധിതമായ ഒരു പ്രവാഹം',
+                              AppLanguage.manglish => '5 ghatakangalum onnichulla oru pravaham',
+                              AppLanguage.english => 'All 5 pillars connected as one continuous life flow',
+                            },
+                            style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                          ),
+                        ],
                       ),
-                      Text(
-                        switch (lang) {
-                          AppLanguage.telugu => '5 విభాగాలు అనుసంధానమై నిరంతరం ప్రవహిస్తాయి',
-                          AppLanguage.tanglish => '5 pillars connected as one seamless life flow',
-                          AppLanguage.malayalam => '5 ഘടകങ്ങളും പരസ്പരം ബന്ധിതമായ ഒരു പ്രവാഹം',
-                          AppLanguage.manglish => '5 pillars connected as one seamless life flow',
-                          AppLanguage.english => 'All 5 pillars connected as one continuous life flow',
-                        },
-                        style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
@@ -2493,37 +2608,44 @@ class _ConnectedPillarsNexusWidgetState
                 // Top: Step indicator & Open Pillar link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: activeColor,
-                            borderRadius: BorderRadius.circular(8),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: activeColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Step ${_selectedPillar + 1} of 5',
+                              style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                            ),
                           ),
-                          child: Text(
-                            'Step ${_selectedPillar + 1} of 5',
-                            style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold),
+                          Text(
+                            '${activePillar['name']} • ${activePillar['role']}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12.5,
+                              color: activeColor,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${activePillar['name']} • ${activePillar['role']}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
-                            color: activeColor,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () => widget.onOpenPillar(_selectedPillar),
                       borderRadius: BorderRadius.circular(8),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text('Open ${activePillar['name']}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: activeColor)),
                             const SizedBox(width: 3),
@@ -2750,26 +2872,31 @@ class UnifiedHolisticSynergyStream extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.timeline_rounded, color: AppColors.blue, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Today’s Integrated Life Stream',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14.5,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.timeline_rounded, color: AppColors.blue, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('Today’s Integrated Life Stream'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
-                '5 Pillars Aligned',
-                style: TextStyle(
+                avaraTr('5 Pillars Aligned'),
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: AppColors.blue,
@@ -2783,45 +2910,75 @@ class UnifiedHolisticSynergyStream extends StatelessWidget {
             index: 0,
             icon: Icons.nightlight_round,
             color: const Color(0xFF6C5CE7),
-            pillarName: 'Astrology',
-            timing: 'Dawn (06:00 AM)',
-            action: 'Mercury in 10th house favors strategic decision making & study.',
+            pillarName: avaraTr('Astrology'),
+            timing: '06:00 AM',
+            action: switch (AppLanguageService.instance.currentLanguage) {
+              AppLanguage.telugu => '10వ స్థానంలో బుధుడు వ్యూహాత్మక ఆలోచనలు మరియు చదువుకు మద్దతునిస్తాడు.',
+              AppLanguage.tanglish => '10va sthanam lo Budhudu manchi nirnayalaku & chaduvuku sahayam chesthadu.',
+              AppLanguage.malayalam => '10-ാം ഭാവത്തിലെ ബുധൻ പഠനത്തിനും നല്ല തീരുമാനങ്ങൾക്കും കരുത്ത് നൽകുന്നു.',
+              AppLanguage.manglish => '10-am bhavathile Budhan padhanathinum nalla theerumanangalkkum shakti nalkum.',
+              AppLanguage.english => 'Mercury in 10th house favors strategic decision making & study.',
+            },
             isLast: false,
           ),
           _buildStreamStep(
             index: 1,
             icon: Icons.favorite_rounded,
             color: const Color(0xFF00CEC9),
-            pillarName: 'Health',
-            timing: 'Morning (07:30 AM)',
-            action: 'Hydrate with warm water & 15m sunlight walk to prime dopamine.',
+            pillarName: avaraTr('Health'),
+            timing: '07:30 AM',
+            action: switch (AppLanguageService.instance.currentLanguage) {
+              AppLanguage.telugu => 'గోరువెచ్చని నీరు త్రాగి 15 నిమిషాల సూర్యరశ్మి నడకతో శక్తిని పెంచుకోండి.',
+              AppLanguage.tanglish => 'Goruvechani neellu thagi 15 nimishalu endalo nadusthe manchi shakti vasthundi.',
+              AppLanguage.malayalam => 'ചെറുചൂടുവെള്ളം കുടിച്ച് 15 മിനിറ്റ് പ്രഭാത വെയിലത്ത് നടക്കൂ.',
+              AppLanguage.manglish => 'Chooduvellam kudichu 15 nimisham ravilathe veyilathu nadakkoo.',
+              AppLanguage.english => 'Hydrate with warm water & 15m sunlight walk to prime dopamine.',
+            },
             isLast: false,
           ),
           _buildStreamStep(
             index: 2,
             icon: Icons.track_changes_rounded,
             color: const Color(0xFFE17055),
-            pillarName: 'Habits',
-            timing: 'Midday Focus (10:00 AM)',
-            action: 'Execute your 25-minute Pomodoro deep work sprint without phone.',
+            pillarName: avaraTr('Habits'),
+            timing: '10:00 AM',
+            action: switch (AppLanguageService.instance.currentLanguage) {
+              AppLanguage.telugu => 'ఫోన్ పక్కన పెట్టి 25 నిమిషాల లోతైన ఏకాగ్రత సాధన చేయండి.',
+              AppLanguage.tanglish => 'Phone pakkana petti 25 nimishala gaadha ekagrata sadhana cheyandi.',
+              AppLanguage.malayalam => 'ഫോൺ മാറ്റിവച്ച് 25 മിനിറ്റ് ആഴത്തിലുള്ള പഠന-ജോലി സാധന ചെയ്യൂ.',
+              AppLanguage.manglish => 'Phone maattivechu 25 nimisha aazhathilulla padhana sadhana cheyyoo.',
+              AppLanguage.english => 'Execute your 25-minute Pomodoro deep work sprint without phone.',
+            },
             isLast: false,
           ),
           _buildStreamStep(
             index: 3,
             icon: Icons.account_balance_wallet_rounded,
             color: const Color(0xFF00B894),
-            pillarName: 'Finance',
-            timing: 'Afternoon (03:00 PM)',
-            action: 'Apply the 24-hr cooling pause on non-essential online retail.',
+            pillarName: avaraTr('Finance'),
+            timing: '03:00 PM',
+            action: switch (AppLanguageService.instance.currentLanguage) {
+              AppLanguage.telugu => 'అనవసర ఆన్‌లైన్ కొనుగోళ్లకు 24 గంటల ఆలోచనా విరామం పాటించండి.',
+              AppLanguage.tanglish => 'Anavasara online konugoluku 24 gantala aalochana viramam paatinchandi.',
+              AppLanguage.malayalam => 'അനാവശ്യ ഓൺലൈൻ വാങ്ങലുകൾക്ക് 24 മണിക്കൂർ ചിന്താ ഇടവേള നൽകൂ.',
+              AppLanguage.manglish => 'Anavashya online shopping-inu 24 manikkoor chinthikkaan idavela nalkoo.',
+              AppLanguage.english => 'Apply the 24-hr cooling pause on non-essential online retail.',
+            },
             isLast: false,
           ),
           _buildStreamStep(
             index: 4,
             icon: Icons.auto_graph_rounded,
             color: const Color(0xFFE84393),
-            pillarName: 'Insights',
-            timing: 'Evening (08:30 PM)',
-            action: 'Review your 88% holistic synergy score and reflect on growth.',
+            pillarName: avaraTr('Insights'),
+            timing: '08:30 PM',
+            action: switch (AppLanguageService.instance.currentLanguage) {
+              AppLanguage.telugu => 'మీ 88% సమగ్ర జీవన సూచికను పరిశీలించి ప్రగతిని సమీక్షించండి.',
+              AppLanguage.tanglish => 'Mee 88% samagra jeevita suchikani chusi pragathini samikshinchandi.',
+              AppLanguage.malayalam => 'നിങ്ങളുടെ 88% സമഗ്ര ജീവിത സൂചിക കണ്ട് പുരോഗതി വിലയിരുത്തൂ.',
+              AppLanguage.manglish => 'Ningalude 88% samagra jeevitha soochika kandu purogathi nokkoo.',
+              AppLanguage.english => 'Review your 88% holistic synergy score and reflect on growth.',
+            },
             isLast: true,
           ),
         ],
@@ -2881,14 +3038,17 @@ class UnifiedHolisticSynergyStream extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '$pillarName • $timing',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: color,
+                        Expanded(
+                          child: Text(
+                            '$pillarName • $timing',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.bold,
+                              color: color,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 4),
                         Icon(Icons.chevron_right, size: 16, color: color.withValues(alpha: 0.7)),
                       ],
                     ),
@@ -3122,20 +3282,25 @@ class _HolisticRadarSynergyChartState extends State<HolisticRadarSynergyChart>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.radar_rounded, color: Color(0xFF6C5CE7), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    '5-Pillar Synergy Radar',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.radar_rounded, color: Color(0xFF6C5CE7), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('5-Pillar Synergy Radar'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -3143,7 +3308,13 @@ class _HolisticRadarSynergyChartState extends State<HolisticRadarSynergyChart>
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  '$compositeScore% Life Harmony',
+                  switch (AppLanguageService.instance.currentLanguage) {
+                    AppLanguage.telugu => '$compositeScore% జీవన సామరస్యం',
+                    AppLanguage.tanglish => '$compositeScore% Jeevana Samatulya',
+                    AppLanguage.malayalam => '$compositeScore% ജീവിത സമന്വയം',
+                    AppLanguage.manglish => '$compositeScore% Jeevitha Samanvayam',
+                    AppLanguage.english => '$compositeScore% Life Harmony',
+                  },
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -3369,19 +3540,19 @@ class HolisticCrossPillarBridge extends StatelessWidget {
         ];
       case AppLanguage.tanglish:
         return const [
-          {'name': 'Astrology', 'icon': Icons.nightlight_round, 'color': Color(0xFF6C5CE7)},
-          {'name': 'Health', 'icon': Icons.favorite_rounded, 'color': Color(0xFF00CEC9)},
-          {'name': 'Habits', 'icon': Icons.track_changes_rounded, 'color': Color(0xFFE17055)},
-          {'name': 'Finance', 'icon': Icons.account_balance_wallet_rounded, 'color': Color(0xFF00B894)},
-          {'name': 'Insights', 'icon': Icons.auto_graph_rounded, 'color': Color(0xFFE84393)},
+          {'name': 'Jathakam', 'icon': Icons.nightlight_round, 'color': Color(0xFF6C5CE7)},
+          {'name': 'Aarogyam', 'icon': Icons.favorite_rounded, 'color': Color(0xFF00CEC9)},
+          {'name': 'Alavatlu', 'icon': Icons.track_changes_rounded, 'color': Color(0xFFE17055)},
+          {'name': 'Kharchulu', 'icon': Icons.account_balance_wallet_rounded, 'color': Color(0xFF00B894)},
+          {'name': 'Pragathi', 'icon': Icons.auto_graph_rounded, 'color': Color(0xFFE84393)},
         ];
       case AppLanguage.manglish:
         return const [
-          {'name': 'Astrology', 'icon': Icons.nightlight_round, 'color': Color(0xFF6C5CE7)},
-          {'name': 'Health', 'icon': Icons.favorite_rounded, 'color': Color(0xFF00CEC9)},
-          {'name': 'Habits', 'icon': Icons.track_changes_rounded, 'color': Color(0xFFE17055)},
-          {'name': 'Finance', 'icon': Icons.account_balance_wallet_rounded, 'color': Color(0xFF00B894)},
-          {'name': 'Insights', 'icon': Icons.auto_graph_rounded, 'color': Color(0xFFE84393)},
+          {'name': 'Jyothisham', 'icon': Icons.nightlight_round, 'color': Color(0xFF6C5CE7)},
+          {'name': 'Aarogyam', 'icon': Icons.favorite_rounded, 'color': Color(0xFF00CEC9)},
+          {'name': 'Sheelangal', 'icon': Icons.track_changes_rounded, 'color': Color(0xFFE17055)},
+          {'name': 'Dhanakaryam', 'icon': Icons.account_balance_wallet_rounded, 'color': Color(0xFF00B894)},
+          {'name': 'Ulkazhchakal', 'icon': Icons.auto_graph_rounded, 'color': Color(0xFFE84393)},
         ];
       case AppLanguage.english:
         return const [
@@ -3412,7 +3583,21 @@ class HolisticCrossPillarBridge extends StatelessWidget {
               {'targetIndex': 3, 'title': 'വിവേകപൂർണ്ണമായ ധനകാര്യം', 'desc': 'ബുധന്റെ സ്വാധീനം അനാവശ്യ ചിലവുകൾ ഒഴിവാക്കി ബുദ്ധിപരമായ ബജറ്റിംഗ് നിർദ്ദേശിക്കുന്നു.'},
               {'targetIndex': 4, 'title': 'സമഗ്ര ഉൾക്കാഴ്ചകൾ', 'desc': 'ഗ്രഹ സ്വാധീനങ്ങൾ നിങ്ങളുടെ മാനസികാവസ്ഥകൾക്ക് ആത്മീയ ഉൾക്കാഴ്ച നൽകുന്നു.'},
             ];
-          default:
+          case AppLanguage.tanglish:
+            return [
+              {'targetIndex': 1, 'title': 'Shareera Aarogyam & Shakti', 'desc': 'Pitta-shanthi aaharam & rathri 10 gantala nidra chandra laya tho saripothayi.'},
+              {'targetIndex': 2, 'title': 'Dainandina Sadhana & Alavatlu', 'desc': 'Surya Hora lo mee 25 nimishala ekagrata chaduvu manchi phalitham isthundi.'},
+              {'targetIndex': 3, 'title': 'Vivekavanthamaina Kharchulu', 'desc': 'Budha sthithi thondara kharchula kante podupuku sahayam chesthundi.'},
+              {'targetIndex': 4, 'title': 'Samagra Pragathi', 'desc': 'Graha sthithulu mee bhavodvegalaku spastamaina karanalanu chupisthayi.'},
+            ];
+          case AppLanguage.manglish:
+            return [
+              {'targetIndex': 1, 'title': 'Shareera Aarogyavum Oorjjavum', 'desc': 'Pitta shanthi bhakshanavum rathri 10 mani urakkavum chandra thalamode yojikkunnu.'},
+              {'targetIndex': 2, 'title': 'Divasari Sheelangal', 'desc': 'Surya Hora ningalude 25 nimisha ekagratha padhanathinu utthamam aanu.'},
+              {'targetIndex': 3, 'title': 'Vivekapoornamaya Dhanakaryam', 'desc': 'Budhan anavashya chilavukal ozhivaakki nalla budget-inu sahayikkunnu.'},
+              {'targetIndex': 4, 'title': 'Samagra Ulkazhchakal', 'desc': 'Graha swadheenam manasika avasthaykku vyakthamaya artham nalkunnu.'},
+            ];
+          case AppLanguage.english:
             return [
               {'targetIndex': 1, 'title': 'Health & Body Vitals', 'desc': 'Pitta-pacifying cooling nutrition & 10 PM sleep align with current lunar cycle.'},
               {'targetIndex': 2, 'title': 'Daily Habits Execution', 'desc': 'Surya Hora (Solar hour) favors your hardest 25m cognitive focus sprint.'},
@@ -3437,7 +3622,21 @@ class HolisticCrossPillarBridge extends StatelessWidget {
               {'targetIndex': 3, 'title': 'അനാവശ്യ ചിലവ് നിയന്ത്രണം', 'desc': 'കുറഞ്ഞ മാനസിക സമ്മർദ്ദം അനാവശ്യ ഷോപ്പിംഗ് 42% കുറയ്ക്കുന്നു.'},
               {'targetIndex': 4, 'title': 'സമഗ്ര ഉൾക്കാഴ്ചകൾ', 'desc': '7+ മണിക്കൂർ ഗാഢനിദ്ര ശാന്തവും വ്യക്തവുമായ ദിവസങ്ങൾ ഉറപ്പാക്കുന്നു.'},
             ];
-          default:
+          case AppLanguage.tanglish:
+            return [
+              {'targetIndex': 0, 'title': 'Kala & Nakshatra Gadiyaram', 'desc': 'Chandra laya tho nidranu kalipithe gaadha nidra 34% peruguthundi.'},
+              {'targetIndex': 2, 'title': 'Alavatla Sankalpa Balam', 'desc': 'Shareeram lo shakti unte alavatlu manakunda chese manobalam vasthundi.'},
+              {'targetIndex': 3, 'title': 'Anavasara Kharchu Niyantrana', 'desc': 'Othidi thaggithe manasu badha tho chese kharchulu 42% thagguthayi.'},
+              {'targetIndex': 4, 'title': 'Samagra Pragathi', 'desc': '7+ gantala manchi nidra prashantha mariyu utsahamaina rojunu isthundi.'},
+            ];
+          case AppLanguage.manglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jaiva Samayavum Nidrayum', 'desc': 'Chandra chakramayi urakkam yojippichal shanthamaya urakkam 34% koodum.'},
+              {'targetIndex': 2, 'title': 'Sheelangalude Manodhairya Balam', 'desc': 'Shareerika oorjjam nalla sheelangal mudangathe thudaran sahayikkum.'},
+              {'targetIndex': 3, 'title': 'Anavashya Chilavu Niyanthranam', 'desc': 'Kuranja sammarddam anavashya shopping 42% kurakkunnu.'},
+              {'targetIndex': 4, 'title': 'Samagra Ulkazhchakal', 'desc': '7+ manikkoor urakkam shanthavum vyakthavumaya divasam nalkunnu.'},
+            ];
+          case AppLanguage.english:
             return [
               {'targetIndex': 0, 'title': 'Cosmic & Circadian Clock', 'desc': 'Syncing sleep with lunar circadian rhythms deepens restorative REM by 34%.'},
               {'targetIndex': 2, 'title': 'Neural Habit Streaks', 'desc': 'High physiological energy gives the prefrontal willpower to sustain hard habit streaks.'},
@@ -3462,7 +3661,21 @@ class HolisticCrossPillarBridge extends StatelessWidget {
               {'targetIndex': 3, 'title': 'സാമ്പത്തിക സ്വാതന്ത്ര്യം', 'desc': '24 മണിക്കൂർ ഷോപ്പിംഗ് ചിന്താ ശീലം ₹1,850 ലാഭിക്കാൻ സഹായിച്ചു.'},
               {'targetIndex': 4, 'title': 'സമഗ്ര ജീവിത സ്കോർ', 'desc': 'സ്ഥിരമായ 6 ദിവസത്തെ ശീലങ്ങൾ 91% ജീവിത സന്തുലിതാവസ്ഥ നൽകുന്നു.'},
             ];
-          default:
+          case AppLanguage.tanglish:
+            return [
+              {'targetIndex': 0, 'title': 'Graha Shakti Samanvayam', 'desc': 'Udayam 7:30 ki chese alavatlu Surya pranashakthini andukuntayi.'},
+              {'targetIndex': 1, 'title': 'Shareeraka Aarogya Pushti', 'desc': 'Udayam endalo undadam & neeru thagadam rathri nidraku melu chesthayi.'},
+              {'targetIndex': 3, 'title': 'Aarthika Swechha', 'desc': '24 gantala aalochana alavatu anavasara kharchulalo ₹1,850+ aada chesindi.'},
+              {'targetIndex': 4, 'title': 'Samagra Jeevita Suchika', 'desc': '6 rojula sthiramina alavatlu 91% jeevita samatulyani isthayi.'},
+            ];
+          case AppLanguage.manglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jyothisha Oorjja Samayam', 'desc': 'Ravile 7:30-ulla sheelangal soura prana shakti poornamayi sweekarikkunnu.'},
+              {'targetIndex': 1, 'title': 'Shareera Aarogya Chaithanyam', 'desc': 'Prabhatha veyilum vellam kudikkalum nalla urakkavum unmeshavum nalkunnu.'},
+              {'targetIndex': 3, 'title': 'Saambathika Swathanthryam', 'desc': '24 manikkoor chintha sheelam ₹1,850 anavashya chilavu thadanju.'},
+              {'targetIndex': 4, 'title': 'Samagra Jeevitha Score', 'desc': '6 divasathe sthiramaya sheelangal 91% jeevitha santhulanam nalkunnu.'},
+            ];
+          case AppLanguage.english:
             return [
               {'targetIndex': 0, 'title': 'Astrological Energy Peak', 'desc': 'Completing morning habits at 7:30 AM catches the peak solar prana window.'},
               {'targetIndex': 1, 'title': 'Physical Health Vitality', 'desc': 'Morning sunlight & hydration habit boosts dopamine and resets nighttime melatonin.'},
@@ -3487,7 +3700,21 @@ class HolisticCrossPillarBridge extends StatelessWidget {
               {'targetIndex': 2, 'title': 'ദൈനംദിന ശീലങ്ങൾ', 'desc': 'ദിവസേന 2 മിനിറ്റ് ചിലവുകൾ കുറിക്കുന്ന ശീലം ദീർഘകാല സമ്പത്ത് വളർത്തുന്നു.'},
               {'targetIndex': 4, 'title': 'സമഗ്ര സന്തോഷം', 'desc': 'സാമ്പത്തിക സമാധാനം നിങ്ങളുടെ ആഴ്ചയിലെ 30% സന്തോഷം നൽകുന്നു.'},
             ];
-          default:
+          case AppLanguage.tanglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jyotisha Jnanam & Samayam', 'desc': 'Deerghakala pettubadulanu shubha Guru sancharam tho kalupukondi.'},
+              {'targetIndex': 1, 'title': 'Nivaranatmaka Aarogyam', 'desc': 'Aarthika bhayam lekapovadam gunde othidi mariyu chintanu thaggisthundi.'},
+              {'targetIndex': 2, 'title': 'Rojuwari Alavatla Kramashikshana', 'desc': 'Roju 2 nimishalu kharchulu rayadam jeevithantam sampada kramashikshana isthundi.'},
+              {'targetIndex': 4, 'title': 'Samagra Jeevita Thrupti', 'desc': 'Aarthika shanthi mee varapu santhoshaniki 30% sahayam chesthundi.'},
+            ];
+          case AppLanguage.manglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jyothisha Jnanam', 'desc': 'Deerghakala nikshepangal Vyazha graha maattangalumaayi yojippikkoo.'},
+              {'targetIndex': 1, 'title': 'Aarogya Suraksha', 'desc': 'Saambathika surakshithathvam manasika sammarddavum bhayavum kurakkunnu.'},
+              {'targetIndex': 2, 'title': 'Divasari Sheelangal', 'desc': 'Divasavum 2 nimisham chilavu kurikkunnathu nalla sambathika achadakkam nalkum.'},
+              {'targetIndex': 4, 'title': 'Samagra Santhosham', 'desc': 'Saambathika samadhanam aazhchayile 30% santhosham nalkunnu.'},
+            ];
+          case AppLanguage.english:
             return [
               {'targetIndex': 0, 'title': 'Astrological Wisdom', 'desc': 'Align long-term asset allocation with auspicious Jupiter transit phases.'},
               {'targetIndex': 1, 'title': 'Preventative Health', 'desc': 'Removing financial uncertainty lowers chronic cardiovascular stress and anxiety.'},
@@ -3497,6 +3724,144 @@ class HolisticCrossPillarBridge extends StatelessWidget {
         }
 
       case 4: // From Insights
+      case AppLanguage.tanglish:
+        return [
+          {
+            'name': 'Jathakam',
+            'role': 'Kala & Nakshatra Gadiyaram',
+            'color': const Color(0xFF6C5CE7),
+            'icon': Icons.nightlight_round,
+            'fedFrom': 'Pragathi (Athma Sankalpam & Samatulya)',
+            'feedsInto': 'Aarogyam (Nidra & Dinacharya Velalu)',
+            'flowBridge': 'Dinacharya Shakti & Saraina Vela ➔ Aarogyaniki Balam Isthundi',
+            'synergy': 'Surya, Chandra sthithula batti udayapu ekagrata velalu (10 AM - 1:30 PM) nirnayisthundi.',
+            'connectsTo': 'Aarogyaniki saraina nidra velalu, jeernakriya samayalu andisthundi.',
+            'practicalImpact': 'Cosmic velallo jeevisthe medadu alasata 35% thaggi sahajashakthi peruguthundi.',
+            'nextName': 'Aarogyam',
+          },
+          {
+            'name': 'Aarogyam',
+            'role': 'Shareera Shakti & Ayurveda',
+            'color': const Color(0xFF00CEC9),
+            'icon': Icons.favorite_rounded,
+            'fedFrom': 'Jathakam (Dinacharya Nidra Velalu)',
+            'feedsInto': 'Alavatlu (Sadhana & Ekagrata Sankalpam)',
+            'flowBridge': 'Shareera Balam & Drudha Sankalpam ➔ Alavatlaku Shakti Isthundi',
+            'synergy': 'Pitta-Kapha samatulya, gaadha nidra mariyu saraina poshana tho balam penchuthundi.',
+            'connectsTo': 'Rojuwari alavatlu kramashikshanatho cheyadaniki mano-balam isthundi.',
+            'practicalImpact': 'Gaadha nidra & neeru udayam 25 nimishala chaduvu & paniki apara shakti isthayi.',
+            'nextName': 'Alavatlu',
+          },
+          {
+            'name': 'Alavatlu',
+            'role': 'Rojuwari Sadhana & Lakshyalu',
+            'color': const Color(0xFFE17055),
+            'icon': Icons.track_changes_rounded,
+            'fedFrom': 'Aarogyam (Shareeraka Shakti & Prashantha Manasu)',
+            'feedsInto': 'Kharchulu (Kramashikshana & Viveka Vyayam)',
+            'flowBridge': 'Kramashikshana & Atmanigraham ➔ Anavasara Kharchulu Aaputhundi',
+            'synergy': '25 nimishala ekagrata & sthiramina dinacharya tho medadunu balaparusthundi.',
+            'connectsTo': 'Othidi valla vache anavasara kharchulu niyantrinchi aarthika shanthini kapaduthundi.',
+            'practicalImpact': 'Sthiramina alavatlu online konugolulanu aapi nelaku ₹12,000+ aada chesthayi.',
+            'nextName': 'Kharchulu',
+          },
+          {
+            'name': 'Kharchulu',
+            'role': 'Viveka Sampada & Budget',
+            'color': const Color(0xFF00B894),
+            'icon': Icons.account_balance_wallet_rounded,
+            'fedFrom': 'Alavatlu (Kramashikshana & Santhrupti)',
+            'feedsInto': 'Pragathi (Manashanthi & Samagra Suchika)',
+            'flowBridge': 'Aarthika Bhadratha & Shanthi ➔ Pragathiki Manassunu Swechha Chesthundi',
+            'synergy': 'Kramashikshanatho budget & 24-gantala aalochana aarthika swechha isthayi.',
+            'connectsTo': 'Dabbu chintalu tholaginchi prashantha dhyanam & parikshanaku manassu isthundi.',
+            'practicalImpact': 'Appulu, anavasara kharchulu lekapovadam valla manchi nidra & shanthi labhisthayi.',
+            'nextName': 'Pragathi',
+          },
+          {
+            'name': 'Pragathi',
+            'role': 'Jeevita Samagra Samatulya',
+            'color': const Color(0xFFE84393),
+            'icon': Icons.auto_graph_rounded,
+            'fedFrom': 'Kharchulu (Aarthika Bhadratha & Shanthi)',
+            'feedsInto': 'Jathakam (Athma Karma Samayojanam)',
+            'flowBridge': 'Samagra Jeevita Samarasya ➔ Athma Karma Chakram Poorthi Chesthundi',
+            'synergy': 'Anni 4 vibhagalanu kalipi mee 88% Samagra Jeevita Suchika ni lekkisthundi.',
+            'connectsTo': 'Mee pragathini athma karma vikasam tho kalipi chakram poorthi chesthundi.',
+            'practicalImpact': 'Varam varam mee samatulya sthiti perigekoddi jeevitham lo anandam labhisthundi.',
+            'nextName': 'Jathakam',
+          },
+        ];
+
+      case AppLanguage.manglish:
+        return [
+          {
+            'name': 'Jyothisham',
+            'role': 'Kala & Nakshathra Gadiyaram',
+            'color': const Color(0xFF6C5CE7),
+            'icon': Icons.nightlight_round,
+            'fedFrom': 'Ulkazhchakal (Athmeeya Samanvayam & Karmam)',
+            'feedsInto': 'Aarogyam (Urakkavum Jeevitha Reethiyum)',
+            'flowBridge': 'Dinacharya Oorjjavum Samayavum ➔ Aarogyathinu Nalkunnu',
+            'synergy': 'Surya-Chandra nilaykku anusarichu ekagrathayulla samayam (10 AM - 1:30 PM) kaanikkunnu.',
+            'connectsTo': 'Aarogyathinu anuyojyamaya urakka samayavum bhakshana samayavum nalkunnu.',
+            'practicalImpact': 'Prakrithi thalamode jeevichal manasika unmesham 35% vardhikkunnu.',
+            'nextName': 'Aarogyam',
+          },
+          {
+            'name': 'Aarogyam',
+            'role': 'Shareera Oorjjavum Ayurvedavum',
+            'color': const Color(0xFF00CEC9),
+            'icon': Icons.favorite_rounded,
+            'fedFrom': 'Jyothisham (Jaiva Urakka Samayam)',
+            'feedsInto': 'Sheelangal (Divasari Ichashakthi)',
+            'flowBridge': 'Shareera Balam & Unmesham ➔ Sheelangalkku Ichashakthi Nalkunnu',
+            'synergy': 'Pitta-Kapha santhulanavum gaadha nidrayum nalki shareerathinu prathirodham nalkunnu.',
+            'connectsTo': 'Divasari sheelangal krithyamayi palikkan aavashyamaya manakkuruthi nalkunnu.',
+            'practicalImpact': 'Nalla urakkavum shuddha jalam ravile padhanathinum jolikkum apara oorjjam nalkum.',
+            'nextName': 'Sheelangal',
+          },
+          {
+            'name': 'Sheelangal',
+            'role': 'Divasari Sadhanayum Lakshyangalum',
+            'color': const Color(0xFFE17055),
+            'icon': Icons.track_changes_rounded,
+            'fedFrom': 'Aarogyam (Shareerika Balam & Prashanthatha)',
+            'feedsInto': 'Dhanakaryam (Saambathika Niyanthranam)',
+            'flowBridge': 'Achadakkavum Athmaniyanthranavum ➔ Anavashya Chilavukal Thadayunnu',
+            'synergy': '25 nimisha ekagrathayum sthiramaya dinacharyayum masthishkathe shakthippeduthunnu.',
+            'connectsTo': 'Anavashya chilavukal ozhivaakki saambathika bhadratha samrakshikkunnu.',
+            'practicalImpact': 'Anavashya online shopping ozhivaakki maasam ₹12,000+ saambathika laabham nalkunnu.',
+            'nextName': 'Dhanakaryam',
+          },
+          {
+            'name': 'Dhanakaryam',
+            'role': 'Budget-um Sambathum',
+            'color': const Color(0xFF00B894),
+            'icon': Icons.account_balance_wallet_rounded,
+            'fedFrom': 'Sheelangal (Athmaniyanthranavum Samthripthiyum)',
+            'feedsInto': 'Ulkazhchakal (Manassamadhanam & Life Score)',
+            'flowBridge': 'Saambathika Bhadratha ➔ Manassinu Dhyanathinum Chinthakkum Swathanthryam Nalkunnu',
+            'synergy': 'Krithyamaya budget-um chilavu niyanthranavum saambathika surakshithathvam urappakkunnu.',
+            'connectsTo': 'Saambathika uthkandhakal maatti prashanthamaya dhyanathinu vazhi thurakkunnu.',
+            'practicalImpact': 'Saambathika samadhanam urakkathinte nilavaravum santhoshavum vardhippikkunnu.',
+            'nextName': 'Ulkazhchakal',
+          },
+          {
+            'name': 'Ulkazhchakal',
+            'role': 'Jeevitha Santhulanam',
+            'color': const Color(0xFFE84393),
+            'icon': Icons.auto_graph_rounded,
+            'fedFrom': 'Dhanakaryam (Saambathika Samadhanam)',
+            'feedsInto': 'Jyothisham (Athmeeya Karma Chakram)',
+            'flowBridge': 'Samagra Jeevitha Aikyam ➔ Karma Chakrathe Poorthiyakkunnu',
+            'synergy': 'Naalu ghatakangaleyum cherkkuvaan 88% Samagra Jeevitha Soochika kanakkakkunnu.',
+            'connectsTo': 'Jeevitha vijayathe athmeeya valarchayumaayi bandhippichu chakram poorthiyakkunnu.',
+            'practicalImpact': 'Divasavum ningalude jeevitha santhulanam vilayiruthi samadhanathode munneroo.',
+            'nextName': 'Jyothisham',
+          },
+        ];
+
       default:
         switch (lang) {
           case AppLanguage.telugu:
@@ -3513,7 +3878,21 @@ class HolisticCrossPillarBridge extends StatelessWidget {
               {'targetIndex': 2, 'title': 'ശീലങ്ങളുടെ വളർച്ച', 'desc': 'സൂക്ഷ്മ ഘർഷണങ്ങൾ കണ്ടെത്തി 1% ശീല പുരോഗതി എളുപ്പമാക്കുന്നു.'},
               {'targetIndex': 3, 'title': 'ബജറ്റ് സന്തുലനം', 'desc': 'ശരിയായ ശീലങ്ങളിലൂടെ ലഭിച്ച സാമ്പത്തിക നേട്ടം ട്രാക്ക് ചെയ്യുന്നു.'},
             ];
-          default:
+          case AppLanguage.tanglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jyotisha Punadi', 'desc': 'Graha sancharalanu mee manasika marpulatho kalipi chupisthundi.'},
+              {'targetIndex': 1, 'title': 'Aarogya Punaruddharana', 'desc': 'Nidra marugu & varapu pani samardhyam madhya sambandham chupisthundi.'},
+              {'targetIndex': 2, 'title': 'Alavatla Vikasamu', 'desc': 'Chinna addukulani gurthinchi mee rojuwari alavatlu sulabhamga nilichela chesthundi.'},
+              {'targetIndex': 3, 'title': 'Budget Samatulya', 'desc': 'Manchi alavatla dwara aada chesina dabbu mariyu shanthini gamanisthundi.'},
+            ];
+          case AppLanguage.manglish:
+            return [
+              {'targetIndex': 0, 'title': 'Jyothisha Adithara', 'desc': 'Graha maattangale ningalude manasika maattangalumaayi bandhippikkunnu.'},
+              {'targetIndex': 1, 'title': 'Aarogya Purogathi', 'desc': 'Urakkavum aazhchayile joli kshemathayum thammilulla bandham kaanikkunnu.'},
+              {'targetIndex': 2, 'title': 'Sheelangalude Valarcha', 'desc': 'Cheriya thadassangal kandethi nalla sheelangal eluppamakkunnu.'},
+              {'targetIndex': 3, 'title': 'Budget Santhulanam', 'desc': 'Shariyaya sheelangal vazhi labhicha saambathika laabham nokkunnu.'},
+            ];
+          case AppLanguage.english:
             return [
               {'targetIndex': 0, 'title': 'Astrology Grounding', 'desc': 'Combines planetary transits with your actual journaled mood shifts.'},
               {'targetIndex': 1, 'title': 'Health Recovery Trends', 'desc': 'Visualizes the link between sleep recovery and weekly creative productivity.'},
@@ -3535,29 +3914,33 @@ class HolisticCrossPillarBridge extends StatelessWidget {
     final headerTitle = switch (lang) {
       AppLanguage.telugu => '🔗 ${activePillar['name']} ఎలా అనుసంధానమైంది',
       AppLanguage.malayalam => '🔗 ${activePillar['name']} എങ്ങനെ ബന്ധപ്പെട്ടിരിക്കുന്നു',
-      AppLanguage.tanglish => '🔗 How ${activePillar['name']} Connects',
-      AppLanguage.manglish => '🔗 How ${activePillar['name']} Connects',
+      AppLanguage.tanglish => '🔗 ${activePillar['name']} Ela Anusandhanam Ayyindi',
+      AppLanguage.manglish => '🔗 ${activePillar['name']} Engane Bandhappettirikkunnu',
       AppLanguage.english => '🔗 How ${activePillar['name']} Connects',
     };
 
     final subtitleText = switch (lang) {
       AppLanguage.telugu => 'మీ 5 స్తంభాల అఖండ జీవన చక్రంలో భాగం',
       AppLanguage.malayalam => 'നിങ്ങളുടെ 5 സ്തംഭ സമഗ്ര ജീവിത വ്യവസ്ഥയുടെ ഭാഗം',
-      AppLanguage.tanglish => 'Mee 5-pillar holistic ecosystem lo oka bhaagam',
-      AppLanguage.manglish => 'Njangalude 5-pillar holistic ecosystem-inte bhaagam',
+      AppLanguage.tanglish => 'Mee 5 sthambhala samagra jeevita chakram lo oka bhagam',
+      AppLanguage.manglish => 'Ningalude 5 sthambha jeevitha chakratthinte bhagam',
       AppLanguage.english => 'Part of your 5-pillar holistic ecosystem',
     };
 
     final connectedBadge = switch (lang) {
       AppLanguage.telugu => 'అనుసంధానం ⚡',
+      AppLanguage.tanglish => 'Kalisi Undi ⚡',
       AppLanguage.malayalam => 'ബന്ധിപ്പിച്ചു ⚡',
-      _ => 'Connected ⚡',
+      AppLanguage.manglish => 'Bandhippichu ⚡',
+      AppLanguage.english => 'Connected ⚡',
     };
 
     final openText = switch (lang) {
       AppLanguage.telugu => 'తెరువు',
+      AppLanguage.tanglish => 'Chudandi',
       AppLanguage.malayalam => 'തുറക്കുക',
-      _ => 'Open',
+      AppLanguage.manglish => 'Thurakkoo',
+      AppLanguage.english => 'Open',
     };
 
     return Container(
@@ -3673,15 +4056,19 @@ class HolisticCrossPillarBridge extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                targetMeta['name'] as String,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: targetColor,
+                              Expanded(
+                                child: Text(
+                                  targetMeta['name'] as String,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: targetColor,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 6),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     openText,
@@ -3799,8 +4186,11 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Top Row: Level & Fire Streak
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    runSpacing: 8,
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -3809,17 +4199,19 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.bolt_rounded, color: Color(0xFFFFEAA7), size: 18),
-                            SizedBox(width: 4),
-                            Text(
-                              '⚡ Level 4 Cosmic Explorer',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
+                            const Icon(Icons.bolt_rounded, color: Color(0xFFFFEAA7), size: 18),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                avaraTr('⚡ Level 4 Cosmic Explorer'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -3832,10 +4224,10 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: const Color(0xFFFF7675)),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('🔥 7 Days Hot!', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                            Text(avaraTr('🔥 7 Days Hot!'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                           ],
                         ),
                       ),
@@ -3845,7 +4237,13 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
 
                   // Greeting
                   Text(
-                    'Ready to Level Up, ${widget.userName}? 🚀',
+                    switch (AppLanguageService.instance.currentLanguage) {
+                      AppLanguage.telugu => 'ముందుకు సాగడానికి సిద్ధమా, ${widget.userName}? 🚀',
+                      AppLanguage.tanglish => 'Munduku Velladaniki Siddhama, ${widget.userName}? 🚀',
+                      AppLanguage.malayalam => 'മുന്നേറാൻ തയ്യാറാണോ, ${widget.userName}? 🚀',
+                      AppLanguage.manglish => 'Munneraan Ready Aano, ${widget.userName}? 🚀',
+                      AppLanguage.english => 'Ready to Level Up, ${widget.userName}? 🚀',
+                    },
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
@@ -3855,7 +4253,7 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Mercury is firing up your prefrontal cortex today. Channel sharp focus into your highest-priority study block!',
+                    avaraTr('Mercury is firing up your prefrontal cortex today. Channel sharp focus into your highest-priority study block!'),
                     style: TextStyle(
                       fontSize: 12.5,
                       color: Colors.white.withValues(alpha: 0.9),
@@ -3871,8 +4269,20 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('MIND XP TO LEVEL 5', style: TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
-                          Text('420 / 500 XP (84%)', style: TextStyle(color: const Color(0xFF55EFC4), fontSize: 11, fontWeight: FontWeight.bold)),
+                          Expanded(
+                            child: Text(
+                              avaraTr('MIND XP TO LEVEL 5'),
+                              style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.bold, letterSpacing: 1.0),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '420 / 500 XP (84%)',
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(color: Color(0xFF55EFC4), fontSize: 11, fontWeight: FontWeight.bold),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -3893,15 +4303,15 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                   Row(
                     children: [
                       _buildPod(
-                        title: '25m Focus',
-                        sub: 'Pomodoro',
+                        title: avaraTr('25m Focus'),
+                        sub: avaraTr('Pomodoro'),
                         icon: Icons.timer_rounded,
                         color: const Color(0xFFFF7675),
                         onTap: widget.onOpenFocus,
                       ),
                       const SizedBox(width: 8),
                       _buildPod(
-                        title: 'Exam Calm',
+                        title: avaraTr('Exam Calm'),
                         sub: 'Breathe',
                         icon: Icons.air_rounded,
                         color: const Color(0xFF74B9FF),
@@ -3909,7 +4319,7 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                       ),
                       const SizedBox(width: 8),
                       _buildPod(
-                        title: 'Talents',
+                        title: avaraTr('Talents'),
                         sub: 'Careers',
                         icon: Icons.rocket_launch_rounded,
                         color: const Color(0xFFA29BFE),
@@ -3917,7 +4327,7 @@ class _CyberGlowHeroWidgetState extends State<CyberGlowHeroWidget>
                       ),
                       const SizedBox(width: 8),
                       _buildPod(
-                        title: 'Dopamine',
+                        title: avaraTr('Dopamine'),
                         sub: 'Detox',
                         icon: Icons.phonelink_erase_rounded,
                         color: const Color(0xFF55EFC4),
@@ -4125,41 +4535,52 @@ class _ExecutiveKpiEquilibriumWidgetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.show_chart_rounded, color: Color(0xFF60A5FA), size: 20),
                     ),
-                    child: const Icon(Icons.show_chart_rounded, color: Color(0xFF60A5FA), size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'EXECUTIVE EQUILIBRIUM',
-                        style: TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            avaraTr('EXECUTIVE EQUILIBRIUM'),
+                            style: const TextStyle(
+                              color: Color(0xFF94A3B8),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          Text(
+                            switch (AppLanguageService.instance.currentLanguage) {
+                              AppLanguage.telugu => 'నమస్కారం, ${widget.userName} • 22-45 వయోజనులు',
+                              AppLanguage.tanglish => 'Namaskaram, ${widget.userName} • 22-45 Vayojanulu',
+                              AppLanguage.malayalam => 'നമസ്കാരം, ${widget.userName} • 22-45 മുതിർന്നവർ',
+                              AppLanguage.manglish => 'Namaskaram, ${widget.userName} • 22-45 Muthirnnavar',
+                              AppLanguage.english => 'Hello, ${widget.userName} • 22-45 Adult',
+                            },
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        'Hello, ${widget.userName} • 22-45 Adult',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
@@ -4217,7 +4638,7 @@ class _ExecutiveKpiEquilibriumWidgetState
           Row(
             children: [
               _buildKpiCard(
-                title: 'Strategic Focus',
+                title: avaraTr('Strategic Focus'),
                 pct: mode['focus'] as String,
                 sub: mode['focusSub'] as String,
                 color: const Color(0xFF60A5FA),
@@ -4226,7 +4647,7 @@ class _ExecutiveKpiEquilibriumWidgetState
               ),
               const SizedBox(width: 10),
               _buildKpiCard(
-                title: 'Burnout Defense',
+                title: avaraTr('Burnout Defense'),
                 pct: mode['burnout'] as String,
                 sub: mode['burnoutSub'] as String,
                 color: const Color(0xFF34D399),
@@ -4235,7 +4656,7 @@ class _ExecutiveKpiEquilibriumWidgetState
               ),
               const SizedBox(width: 10),
               _buildKpiCard(
-                title: 'Mindful Wealth',
+                title: avaraTr('Mindful Wealth'),
                 pct: mode['wealth'] as String,
                 sub: mode['wealthSub'] as String,
                 color: const Color(0xFFF59E0B),
@@ -4582,17 +5003,20 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
     } else {
       final m = _mantras[_selectedMantraIndex];
       final mantraKey = m['id']!;
-      final fallback = switch (effectiveLang) {
+      final normalizedLang = switch (effectiveLang) {
+        'tanglish' => 'te',
+        'manglish' => 'ml',
+        _ => effectiveLang,
+      };
+      final fallback = switch (normalizedLang) {
         'te' => '${m['meaningTe']!} ${m['benefitTe']!}',
-        'tanglish' => '${m['meaningTanglish']!} ${m['benefitTanglish']!}',
         'ml' => '${m['meaningMl']!} ${m['benefitMl']!}',
-        'manglish' => '${m['meaningManglish']!} ${m['benefitManglish']!}',
         _ => '${m['meaningEn']!} ${m['benefitEn']!}',
       };
 
       TtsService.instance.playTranslationVoice(
         mantraKey: mantraKey,
-        langCode: effectiveLang,
+        langCode: normalizedLang,
         fallbackText: fallback,
       );
       setState(() {
@@ -4603,9 +5027,9 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
 
       final snackMsg = switch (effectiveLang) {
         'te' => '🔊 పవిత్ర తెలుగు అర్థ వివరణ వింటున్నారు (Authentic Telugu Voice)...',
-        'tanglish' => '🔊 Reading Tanglish meaning aloud...',
+        'tanglish' => '🔊 Tanglish lo pavithra manthra ardham vinipisthunnam...',
         'ml' => '🔊 പവിത്ര മലയാള അർത്ഥ വിവരണം കേൾക്കുന്നു (Authentic Malayalam Voice)...',
-        'manglish' => '🔊 Reading Manglish meaning aloud...',
+        'manglish' => '🔊 Manglish-il pavithra manthra artham kelppikkunnu...',
         _ => '🔊 Reading English Translation Aloud (Clear Meditative Voice)...',
       };
 
@@ -4695,7 +5119,7 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
 
     final badgeText = switch (currentLang) {
       AppLanguage.telugu => '🌸 45+ సౌభాగ్యం',
-      AppLanguage.tanglish => '🌸 45+ Serenity',
+      AppLanguage.tanglish => '🌸 45+ Soubhagyam',
       AppLanguage.malayalam => '🌸 45+ സൗഭാഗ്യം',
       AppLanguage.manglish => '🌸 45+ Soubhagyam',
       AppLanguage.english => '🌸 45+ Grace & Serenity',
@@ -4736,94 +5160,91 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
         children: [
           // Arched Sacred Header with quick language switcher
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              const _FlickeringDiyaWidget(size: 30),
+              const SizedBox(width: 12),
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _FlickeringDiyaWidget(size: 30),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            headerSubtitle,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF92400E),
-                            ),
-                          ),
-                          Text(
-                            greeting,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF78350F),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                    Text(
+                      headerSubtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF92400E),
+                      ),
+                    ),
+                    Text(
+                      greeting,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF78350F),
                       ),
                     ),
                   ],
                 ),
               ),
-              Row(
-                children: [
-                  // Quick Language Toggle for all 5 languages
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFD97706), width: 1.2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final lang in AppLanguage.values)
-                          InkWell(
-                            onTap: () => AppLanguageService.instance.setLanguage(lang),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Quick Language Toggle for all 5 languages
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFD97706), width: 1.2),
+                ),
+                child: Wrap(
+                  spacing: 2,
+                  runSpacing: 2,
+                  children: [
+                    for (final lang in AppLanguage.values)
+                      InkWell(
+                        onTap: () => AppLanguageService.instance.setLanguage(lang),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: currentLang == lang ? const Color(0xFFB45309) : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: currentLang == lang ? const Color(0xFFB45309) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                lang.shortLabel,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: currentLang == lang ? Colors.white : const Color(0xFF78350F),
-                                ),
-                              ),
+                          ),
+                          child: Text(
+                            lang.shortLabel,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: currentLang == lang ? Colors.white : const Color(0xFF78350F),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFD97706)),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFB45309),
+                        ),
                       ),
-                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFD97706)),
+                ),
+                child: Text(
+                  badgeText,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFB45309),
                   ),
-                ],
+                ),
               ),
             ],
           ),
@@ -4898,7 +5319,7 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
                         children: [
                           const Icon(Icons.auto_awesome, color: Color(0xFFD97706), size: 18),
                           const SizedBox(width: 8),
-                          Flexible(
+                          Expanded(
                             child: Text(
                               mantraTitle,
                               style: const TextStyle(
@@ -4911,12 +5332,16 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
                         ],
                       ),
                     ),
-                    Text(
-                      mantraSource,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: Color(0xFFB45309),
-                        fontStyle: FontStyle.italic,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        mantraSource,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Color(0xFFB45309),
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                     ),
                   ],
@@ -5264,24 +5689,28 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
                               );
                             }),
                             const SizedBox(width: 10),
-                            Text(
-                              _isPlayingTranslation
-                                  ? switch (effectiveTranslation) {
-                                      'te' => 'తెలుగు అర్థ వివరణ పఠనం సాగుతోంది (Pure Telugu Voice)...',
-                                      'ml' => 'മലയാള അർത്ഥ വിവരണം കേൾക്കുന്നു (Pure Malayalam Voice)...',
-                                      'tanglish' => 'Reading Tanglish meaning aloud...',
-                                      'manglish' => 'Reading Manglish meaning aloud...',
-                                      _ => 'Reading English translation aloud (Clear Voice)...',
-                                    }
-                                  : switch (currentLang) {
-                                      AppLanguage.telugu => '432Hz వేద నాదం మారుమ్రోగుతోంది...',
-                                      AppLanguage.malayalam => '432Hz വേദ നാദം മുഴങ്ങുന്നു...',
-                                      _ => 'Resonating with authentic 432Hz Vedic resonance...',
-                                    },
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFB45309),
+                            Flexible(
+                              child: Text(
+                                _isPlayingTranslation
+                                    ? switch (effectiveTranslation) {
+                                        'te' => 'తెలుగు అర్థ వివరణ పఠనం సాగుతోంది (Pure Telugu Voice)...',
+                                        'ml' => 'മലയാള അർത്ഥ വിവരണം കേൾക്കുന്നു (Pure Malayalam Voice)...',
+                                        'tanglish' => 'Tanglish lo manthra ardham vinipisthundi...',
+                                        'manglish' => 'Manglish-il manthra artham kelkkunnu...',
+                                        _ => 'Reading English translation aloud (Clear Voice)...',
+                                      }
+                                    : switch (currentLang) {
+                                        AppLanguage.telugu => '432Hz వేద నాదం మారుమ్రోగుతోంది...',
+                                        AppLanguage.tanglish => '432Hz Veda nadam marumroguthondi...',
+                                        AppLanguage.malayalam => '432Hz വേദ നാദം മുഴങ്ങുന്നു...',
+                                        AppLanguage.manglish => '432Hz Veda nadam muzhangunnu...',
+                                        AppLanguage.english => 'Resonating with authentic 432Hz Vedic resonance...',
+                                      },
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFB45309),
+                                ),
                               ),
                             ),
                           ],
@@ -5308,13 +5737,17 @@ class _SacredVedicSanctuaryCardState extends State<SacredVedicSanctuaryCard>
                       (_isPlaying && !_isPlayingTranslation)
                           ? switch (currentLang) {
                               AppLanguage.telugu => 'పఠనం ఆపండి (Stop Chanting)',
+                              AppLanguage.tanglish => 'Pathanam Aapandi (Stop)',
                               AppLanguage.malayalam => 'ജപം നിർത്തൂ (Stop Chanting)',
-                              _ => 'Stop Chanting',
+                              AppLanguage.manglish => 'Japam Nirthoo (Stop)',
+                              AppLanguage.english => 'Stop Chanting',
                             }
                           : switch (currentLang) {
                               AppLanguage.telugu => 'పవిత్ర సంస్కృత పఠనం వినండి (Pure Sanskrit Tone)',
+                              AppLanguage.tanglish => 'Pavithra Samskrutha Pathanam Vinandi',
                               AppLanguage.malayalam => 'പവിത്ര സംസ്കൃത ജപം കേൾക്കൂ (Pure Sanskrit Tone)',
-                              _ => 'Listen to Sacred Sanskrit Chanting (Pure Tone)',
+                              AppLanguage.manglish => 'Pavithra Samskrutha Japam Kelkkoo',
+                              AppLanguage.english => 'Listen to Sacred Sanskrit Chanting (Pure Tone)',
                             },
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
                     ),
@@ -5734,26 +6167,29 @@ class _SacredJapaMalaCounterWidgetState
     } else {
       final m = _mantras[_selectedMantraIdx];
       final mantraKey = m['id']!;
-      final textToSpeak = switch (effectiveLang) {
+      final normalizedLang = switch (effectiveLang) {
+        'tanglish' => 'te',
+        'manglish' => 'ml',
+        _ => effectiveLang,
+      };
+      final textToSpeak = switch (normalizedLang) {
         'te' => m['meaningTe']!,
-        'tanglish' => m['meaningTanglish']!,
         'ml' => m['meaningMl']!,
-        'manglish' => m['meaningManglish']!,
         _ => m['meaningEn']!,
       };
 
       TtsService.instance.playTranslationVoice(
         mantraKey: mantraKey,
-        langCode: effectiveLang,
+        langCode: normalizedLang,
         fallbackText: textToSpeak,
       );
       setState(() => _isPlayingVoice = true);
 
       final snackMsg = switch (effectiveLang) {
         'te' => '🔊 జప మంత్ర భావాన్ని తెలుగు గొంతుతో వింటున్నారు (Telugu Voice)...',
-        'tanglish' => '🔊 Reading Japa mantra meaning in Tanglish voice...',
+        'tanglish' => '🔊 Japa manthra ardham Tanglish lo vinipisthunnam...',
         'ml' => '🔊 ജപ മന്ത്ര അർത്ഥം മലയാളത്തിൽ കേൾക്കുന്നു (Malayalam Voice)...',
-        'manglish' => '🔊 Reading Japa mantra meaning in Manglish voice...',
+        'manglish' => '🔊 Japa manthra artham Manglish-il kelppikkunnu...',
         _ => '🔊 Reading Japa mantra meaning in English voice...',
       };
 
@@ -5860,9 +6296,9 @@ class _SacredJapaMalaCounterWidgetState
 
     final resetLabel = switch (currentLang) {
       AppLanguage.telugu => 'రీసెట్',
-      AppLanguage.tanglish => 'Reset',
+      AppLanguage.tanglish => 'Malli Modhalu',
       AppLanguage.malayalam => 'റീസെറ്റ്',
-      AppLanguage.manglish => 'Reset',
+      AppLanguage.manglish => 'Puthukkuka',
       AppLanguage.english => 'Reset',
     };
 
@@ -5917,89 +6353,85 @@ class _SacredJapaMalaCounterWidgetState
         children: [
           // Header with Mala Count & Quick Language Toggle
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              const _FlickeringDiyaWidget(size: 28),
+              const SizedBox(width: 10),
               Expanded(
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _FlickeringDiyaWidget(size: 28),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            headerTitle,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF78350F),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            completedMalasLabel,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF92400E),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      headerTitle,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF78350F),
+                      ),
+                    ),
+                    Text(
+                      completedMalasLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF92400E),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-              Row(
-                children: [
-                  // Language Switcher for all 5 languages directly on the Japa Mala card!
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFD97706), width: 1.2),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final lang in AppLanguage.values)
-                          InkWell(
-                            onTap: () => AppLanguageService.instance.setLanguage(lang),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Language Switcher for all 5 languages directly on the Japa Mala card!
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFD97706), width: 1.2),
+                ),
+                child: Wrap(
+                  spacing: 2,
+                  runSpacing: 2,
+                  children: [
+                    for (final lang in AppLanguage.values)
+                      InkWell(
+                        onTap: () => AppLanguageService.instance.setLanguage(lang),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: currentLang == lang ? const Color(0xFFB45309) : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: currentLang == lang ? const Color(0xFFB45309) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                lang.shortLabel,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: currentLang == lang ? Colors.white : const Color(0xFF78350F),
-                                ),
-                              ),
+                          ),
+                          child: Text(
+                            lang.shortLabel,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: currentLang == lang ? Colors.white : const Color(0xFF78350F),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  if (_count > 0) ...[
-                    const SizedBox(width: 6),
-                    TextButton.icon(
-                      onPressed: _reset,
-                      icon: const Icon(Icons.refresh_rounded, size: 15, color: Color(0xFFB45309)),
-                      label: Text(
-                        resetLabel,
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+                        ),
                       ),
-                    ),
                   ],
-                ],
+                ),
               ),
+              if (_count > 0)
+                TextButton.icon(
+                  onPressed: _reset,
+                  icon: const Icon(Icons.refresh_rounded, size: 15, color: Color(0xFFB45309)),
+                  label: Text(
+                    resetLabel,
+                    style: const TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 14),
@@ -6064,7 +6496,8 @@ class _SacredJapaMalaCounterWidgetState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
+                    Flexible(
+                      flex: 2,
                       child: Text(
                         mantraName,
                         style: const TextStyle(
@@ -6075,22 +6508,26 @@ class _SacredJapaMalaCounterWidgetState
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildChoiceChip('Auto', 'auto', _malaTranslationChoice),
-                          const SizedBox(width: 3),
-                          _buildChoiceChip('EN', 'en', effectiveMalaTranslation),
-                          const SizedBox(width: 3),
-                          _buildChoiceChip('తెలుగు', 'te', effectiveMalaTranslation),
-                          const SizedBox(width: 3),
-                          _buildChoiceChip('Tanglish', 'tanglish', effectiveMalaTranslation),
-                          const SizedBox(width: 3),
-                          _buildChoiceChip('മലയാളം', 'ml', effectiveMalaTranslation),
-                          const SizedBox(width: 3),
-                          _buildChoiceChip('Manglish', 'manglish', effectiveMalaTranslation),
-                        ],
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 3,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildChoiceChip('Auto', 'auto', _malaTranslationChoice),
+                            const SizedBox(width: 3),
+                            _buildChoiceChip('EN', 'en', effectiveMalaTranslation),
+                            const SizedBox(width: 3),
+                            _buildChoiceChip('తెలుగు', 'te', effectiveMalaTranslation),
+                            const SizedBox(width: 3),
+                            _buildChoiceChip('Tanglish', 'tanglish', effectiveMalaTranslation),
+                            const SizedBox(width: 3),
+                            _buildChoiceChip('മലയാളം', 'ml', effectiveMalaTranslation),
+                            const SizedBox(width: 3),
+                            _buildChoiceChip('Manglish', 'manglish', effectiveMalaTranslation),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -6141,24 +6578,27 @@ class _SacredJapaMalaCounterWidgetState
                           color: const Color(0xFFB45309),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          _isPlayingVoice
-                              ? switch (effectiveMalaTranslation) {
-                                  'te' => 'ఆపండి (Stop Voice)',
-                                  'ml' => 'നിർത്തൂ (Stop Voice)',
-                                  _ => 'Stop Voice',
-                                }
-                              : switch (effectiveMalaTranslation) {
-                                  'te' => '🔊 తెలుగు భావాన్ని వినండి (Telugu Voice)',
-                                  'tanglish' => '🔊 Tanglish Meaning Voice',
-                                  'ml' => '🔊 മലയാള അർത്ഥം കേൾക്കൂ (Malayalam Voice)',
-                                  'manglish' => '🔊 Manglish Meaning Voice',
-                                  _ => '🔊 Listen to Meaning (English Voice)',
-                                },
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF78350F),
+                        Flexible(
+                          child: Text(
+                            _isPlayingVoice
+                                ? switch (effectiveMalaTranslation) {
+                                    'te' => 'ఆపండి (Stop Voice)',
+                                    'ml' => 'നിർത്തൂ (Stop Voice)',
+                                    _ => 'Stop Voice',
+                                  }
+                                : switch (effectiveMalaTranslation) {
+                                    'te' => '🔊 తెలుగు భావాన్ని వినండి (Telugu Voice)',
+                                    'tanglish' => '🔊 Tanglish Meaning Voice',
+                                    'ml' => '🔊 മലയാള അർത്ഥം കേൾക്കൂ (Malayalam Voice)',
+                                    'manglish' => '🔊 Manglish Meaning Voice',
+                                    _ => '🔊 Listen to Meaning (English Voice)',
+                                  },
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF78350F),
+                            ),
                           ),
                         ),
                       ],
@@ -6661,62 +7101,58 @@ class AyurvedicTridoshaWheel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  const Icon(Icons.eco_rounded, color: Color(0xFF047857), size: 22),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.eco_rounded, color: Color(0xFF047857), size: 22),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.deepNavy,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Quick Language Toggle for all 5 languages
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0).withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFCBD5E1)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final lang in AppLanguage.values)
-                          InkWell(
-                            onTap: () => AppLanguageService.instance.setLanguage(lang),
-                            borderRadius: BorderRadius.circular(8),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: currentLang == lang ? const Color(0xFF047857) : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                lang.shortLabel,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: currentLang == lang ? Colors.white : AppColors.deepNavy,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.deepNavy,
+                      ),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                  ),
+                  child: Wrap(
+                    spacing: 2,
+                    runSpacing: 2,
+                    children: [
+                      for (final lang in AppLanguage.values)
+                        InkWell(
+                          onTap: () => AppLanguageService.instance.setLanguage(lang),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: currentLang == lang ? const Color(0xFF047857) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              lang.shortLabel,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: currentLang == lang ? Colors.white : AppColors.deepNavy,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
 
@@ -6775,26 +7211,32 @@ class AyurvedicTridoshaWheel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                dosha,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
+              Expanded(
                 child: Text(
-                  balance,
+                  dosha,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.bold,
                     color: color,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    balance,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
                   ),
                 ),
               ),
@@ -7008,22 +7450,22 @@ class _YouthCyberQuestEngineState extends State<YouthCyberQuestEngine> {
   Widget build(BuildContext context) {
     final quests = [
       {
-        'title': '25m Deep Focus Study Sprint',
-        'sub': 'Phone on silent • Complete 1 textbook concept',
+        'title': avaraTr('25m Deep Focus Study Sprint'),
+        'sub': avaraTr('Phone on silent • Complete 1 textbook concept'),
         'xp': '+50 XP',
         'icon': Icons.timer_rounded,
         'color': const Color(0xFF6C5CE7),
       },
       {
-        'title': '3m Exam Calm Breathing Reset',
-        'sub': 'Inhale 4s, Hold 4s, Exhale 6s to lower test anxiety',
+        'title': avaraTr('3m Exam Calm Breathing Reset'),
+        'sub': avaraTr('Inhale 4s, Hold 4s, Exhale 6s to lower test anxiety'),
         'xp': '+30 XP',
         'icon': Icons.air_rounded,
         'color': const Color(0xFF00CEC9),
       },
       {
-        'title': '24-Hour Social Media Dopamine Pause',
-        'sub': 'Replace night phone scrolling with 5 pages reading',
+        'title': avaraTr('24-Hour Social Media Dopamine Pause'),
+        'sub': avaraTr('Replace night phone scrolling with 5 pages reading'),
         'xp': '+40 XP',
         'icon': Icons.phonelink_erase_rounded,
         'color': const Color(0xFFFF7675),
@@ -7050,20 +7492,25 @@ class _YouthCyberQuestEngineState extends State<YouthCyberQuestEngine> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.sports_esports_rounded, color: Color(0xFF6C5CE7), size: 22),
-                  SizedBox(width: 8),
-                  Text(
-                    '⚡ Daily Mind Quests',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.sports_esports_rounded, color: Color(0xFF6C5CE7), size: 22),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('⚡ Daily Mind Quests'),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -7071,7 +7518,13 @@ class _YouthCyberQuestEngineState extends State<YouthCyberQuestEngine> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  '${_completedQuests.length} of 3 Done',
+                  switch (AppLanguageService.instance.currentLanguage) {
+                    AppLanguage.telugu => '3 లో ${_completedQuests.length} పూర్తయ్యాయి',
+                    AppLanguage.tanglish => '3 lo ${_completedQuests.length} Poorthi',
+                    AppLanguage.malayalam => '3-ൽ ${_completedQuests.length} പൂർത്തിയായി',
+                    AppLanguage.manglish => '3-il ${_completedQuests.length} Poorthiyayi',
+                    AppLanguage.english => '${_completedQuests.length} of 3 Done',
+                  },
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -7191,32 +7644,40 @@ class ExecutiveCircadianFlowCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.timeline_rounded, color: Color(0xFF1E3A8A), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Circadian Focus & Peak Hours',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.timeline_rounded, color: Color(0xFF1E3A8A), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        avaraTr('Circadian Focus & Peak Hours'),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A8A).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  ],
                 ),
-                child: const Text(
-                  'Peak: 10 AM - 1 PM',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E3A8A),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E3A8A).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    avaraTr('Peak: 10 AM - 1 PM'),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1E3A8A),
+                    ),
                   ),
                 ),
               ),
@@ -7231,32 +7692,32 @@ class ExecutiveCircadianFlowCard extends StatelessWidget {
           // 4 Workday Segments
           _buildSegmentTile(
             time: '06:00 AM – 09:00 AM',
-            label: 'Metabolic Priming',
-            desc: 'Hydration & sunlight reset dopamine • Light planning',
+            label: avaraTr('Metabolic Priming'),
+            desc: avaraTr('Hydration & sunlight reset dopamine • Light planning'),
             level: '85% Energy',
             color: const Color(0xFF0D9488),
           ),
           const SizedBox(height: 8),
           _buildSegmentTile(
             time: '10:00 AM – 01:30 PM',
-            label: '⚡ Executive Deep Work Peak',
-            desc: 'High cognitive bandwidth • Protect from low-priority meetings',
+            label: avaraTr('⚡ Executive Deep Work Peak'),
+            desc: avaraTr('High cognitive bandwidth • Protect from low-priority meetings'),
             level: '96% Energy',
             color: const Color(0xFF2563EB),
           ),
           const SizedBox(height: 8),
           _buildSegmentTile(
             time: '02:00 PM – 03:30 PM',
-            label: 'Post-Prandial Creative Flow',
-            desc: 'Strategic brainstorming, design thinking & informal 1-on-1s',
+            label: avaraTr('Post-Prandial Creative Flow'),
+            desc: avaraTr('Strategic brainstorming, design thinking & informal 1-on-1s'),
             level: '74% Energy',
             color: const Color(0xFFF59E0B),
           ),
           const SizedBox(height: 8),
           _buildSegmentTile(
             time: '08:30 PM – 10:30 PM',
-            label: 'Cortisol Decompression',
-            desc: 'Digital sunset • Prepares melatonin for restorative REM sleep',
+            label: avaraTr('Cortisol Decompression'),
+            desc: avaraTr('Digital sunset • Prepares melatonin for restorative REM sleep'),
             level: '55% Energy',
             color: const Color(0xFF8B5CF6),
           ),
@@ -7297,10 +7758,13 @@ class ExecutiveCircadianFlowCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      label,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       level,
                       style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: color),
@@ -7849,6 +8313,144 @@ class _UnifiedFivePillarsLifeRiverState extends State<UnifiedFivePillarsLifeRive
           },
         ];
 
+      case AppLanguage.tanglish:
+        return [
+          {
+            'name': 'Jathakam',
+            'role': 'Kala & Nakshatra Gadiyaram',
+            'color': const Color(0xFF6C5CE7),
+            'icon': Icons.nightlight_round,
+            'fedFrom': 'Pragathi (Athma Sankalpam & Samatulya)',
+            'feedsInto': 'Aarogyam (Nidra & Dinacharya Velalu)',
+            'flowBridge': 'Dinacharya Shakti & Saraina Vela ➔ Aarogyaniki Balam Isthundi',
+            'synergy': 'Surya, Chandra sthithula batti udayapu ekagrata velalu (10 AM - 1:30 PM) nirnayisthundi.',
+            'connectsTo': 'Aarogyaniki saraina nidra velalu, jeernakriya samayalu andisthundi.',
+            'practicalImpact': 'Cosmic velallo jeevisthe medadu alasata 35% thaggi sahajashakthi peruguthundi.',
+            'nextName': 'Aarogyam',
+          },
+          {
+            'name': 'Aarogyam',
+            'role': 'Shareera Shakti & Ayurveda',
+            'color': const Color(0xFF00CEC9),
+            'icon': Icons.favorite_rounded,
+            'fedFrom': 'Jathakam (Dinacharya Nidra Velalu)',
+            'feedsInto': 'Alavatlu (Sadhana & Ekagrata Sankalpam)',
+            'flowBridge': 'Shareera Balam & Drudha Sankalpam ➔ Alavatlaku Shakti Isthundi',
+            'synergy': 'Pitta-Kapha samatulya, gaadha nidra mariyu saraina poshana tho balam penchuthundi.',
+            'connectsTo': 'Rojuwari alavatlu kramashikshanatho cheyadaniki mano-balam isthundi.',
+            'practicalImpact': 'Gaadha nidra & neeru udayam 25 nimishala chaduvu & paniki apara shakti isthayi.',
+            'nextName': 'Alavatlu',
+          },
+          {
+            'name': 'Alavatlu',
+            'role': 'Rojuwari Sadhana & Lakshyalu',
+            'color': const Color(0xFFE17055),
+            'icon': Icons.track_changes_rounded,
+            'fedFrom': 'Aarogyam (Shareeraka Shakti & Prashantha Manasu)',
+            'feedsInto': 'Kharchulu (Kramashikshana & Viveka Vyayam)',
+            'flowBridge': 'Kramashikshana & Atmanigraham ➔ Anavasara Kharchulu Aaputhundi',
+            'synergy': '25 nimishala ekagrata & sthiramina dinacharya tho medadunu balaparusthundi.',
+            'connectsTo': 'Othidi valla vache anavasara kharchulu niyantrinchi aarthika shanthini kapaduthundi.',
+            'practicalImpact': 'Sthiramina alavatlu online konugolulanu aapi nelaku ₹12,000+ aada chesthayi.',
+            'nextName': 'Kharchulu',
+          },
+          {
+            'name': 'Kharchulu',
+            'role': 'Viveka Sampada & Budget',
+            'color': const Color(0xFF00B894),
+            'icon': Icons.account_balance_wallet_rounded,
+            'fedFrom': 'Alavatlu (Kramashikshana & Santhrupti)',
+            'feedsInto': 'Pragathi (Manashanthi & Samagra Suchika)',
+            'flowBridge': 'Aarthika Bhadratha & Shanthi ➔ Pragathiki Manassunu Swechha Chesthundi',
+            'synergy': 'Kramashikshanatho budget & 24-gantala aalochana aarthika swechha isthayi.',
+            'connectsTo': 'Dabbu chintalu tholaginchi prashantha dhyanam & parikshanaku manassu isthundi.',
+            'practicalImpact': 'Appulu, anavasara kharchulu lekapovadam valla manchi nidra & shanthi labhisthayi.',
+            'nextName': 'Pragathi',
+          },
+          {
+            'name': 'Pragathi',
+            'role': 'Jeevita Samagra Samatulya',
+            'color': const Color(0xFFE84393),
+            'icon': Icons.auto_graph_rounded,
+            'fedFrom': 'Kharchulu (Aarthika Bhadratha & Shanthi)',
+            'feedsInto': 'Jathakam (Athma Karma Samayojanam)',
+            'flowBridge': 'Samagra Jeevita Samarasya ➔ Athma Karma Chakram Poorthi Chesthundi',
+            'synergy': 'Anni 4 vibhagalanu kalipi mee 88% Samagra Jeevita Suchika ni lekkisthundi.',
+            'connectsTo': 'Mee pragathini athma karma vikasam tho kalipi chakram poorthi chesthundi.',
+            'practicalImpact': 'Varam varam mee samatulya sthiti perigekoddi jeevitham lo anandam labhisthundi.',
+            'nextName': 'Jathakam',
+          },
+        ];
+
+      case AppLanguage.manglish:
+        return [
+          {
+            'name': 'Jyothisham',
+            'role': 'Kala & Nakshathra Gadiyaram',
+            'color': const Color(0xFF6C5CE7),
+            'icon': Icons.nightlight_round,
+            'fedFrom': 'Ulkazhchakal (Athmeeya Samanvayam & Karmam)',
+            'feedsInto': 'Aarogyam (Urakkavum Jeevitha Reethiyum)',
+            'flowBridge': 'Dinacharya Oorjjavum Samayavum ➔ Aarogyathinu Nalkunnu',
+            'synergy': 'Surya-Chandra nilaykku anusarichu ekagrathayulla samayam (10 AM - 1:30 PM) kaanikkunnu.',
+            'connectsTo': 'Aarogyathinu anuyojyamaya urakka samayavum bhakshana samayavum nalkunnu.',
+            'practicalImpact': 'Prakrithi thalamode jeevichal manasika unmesham 35% vardhikkunnu.',
+            'nextName': 'Aarogyam',
+          },
+          {
+            'name': 'Aarogyam',
+            'role': 'Shareera Oorjjavum Ayurvedavum',
+            'color': const Color(0xFF00CEC9),
+            'icon': Icons.favorite_rounded,
+            'fedFrom': 'Jyothisham (Jaiva Urakka Samayam)',
+            'feedsInto': 'Sheelangal (Divasari Ichashakthi)',
+            'flowBridge': 'Shareera Balam & Unmesham ➔ Sheelangalkku Ichashakthi Nalkunnu',
+            'synergy': 'Pitta-Kapha santhulanavum gaadha nidrayum nalki shareerathinu prathirodham nalkunnu.',
+            'connectsTo': 'Divasari sheelangal krithyamayi palikkan aavashyamaya manakkuruthi nalkunnu.',
+            'practicalImpact': 'Nalla urakkavum shuddha jalam ravile padhanathinum jolikkum apara oorjjam nalkum.',
+            'nextName': 'Sheelangal',
+          },
+          {
+            'name': 'Sheelangal',
+            'role': 'Divasari Sadhanayum Lakshyangalum',
+            'color': const Color(0xFFE17055),
+            'icon': Icons.track_changes_rounded,
+            'fedFrom': 'Aarogyam (Shareerika Balam & Prashanthatha)',
+            'feedsInto': 'Dhanakaryam (Saambathika Niyanthranam)',
+            'flowBridge': 'Achadakkavum Athmaniyanthranavum ➔ Anavashya Chilavukal Thadayunnu',
+            'synergy': '25 nimisha ekagrathayum sthiramaya dinacharyayum masthishkathe shakthippeduthunnu.',
+            'connectsTo': 'Anavashya chilavukal ozhivaakki saambathika bhadratha samrakshikkunnu.',
+            'practicalImpact': 'Anavashya online shopping ozhivaakki maasam ₹12,000+ saambathika laabham nalkunnu.',
+            'nextName': 'Dhanakaryam',
+          },
+          {
+            'name': 'Dhanakaryam',
+            'role': 'Budget-um Sambathum',
+            'color': const Color(0xFF00B894),
+            'icon': Icons.account_balance_wallet_rounded,
+            'fedFrom': 'Sheelangal (Athmaniyanthranavum Samthripthiyum)',
+            'feedsInto': 'Ulkazhchakal (Manassamadhanam & Life Score)',
+            'flowBridge': 'Saambathika Bhadratha ➔ Manassinu Dhyanathinum Chinthakkum Swathanthryam Nalkunnu',
+            'synergy': 'Krithyamaya budget-um chilavu niyanthranavum saambathika surakshithathvam urappakkunnu.',
+            'connectsTo': 'Saambathika uthkandhakal maatti prashanthamaya dhyanathinu vazhi thurakkunnu.',
+            'practicalImpact': 'Saambathika samadhanam urakkathinte nilavaravum santhoshavum vardhippikkunnu.',
+            'nextName': 'Ulkazhchakal',
+          },
+          {
+            'name': 'Ulkazhchakal',
+            'role': 'Jeevitha Santhulanam',
+            'color': const Color(0xFFE84393),
+            'icon': Icons.auto_graph_rounded,
+            'fedFrom': 'Dhanakaryam (Saambathika Samadhanam)',
+            'feedsInto': 'Jyothisham (Athmeeya Karma Chakram)',
+            'flowBridge': 'Samagra Jeevitha Aikyam ➔ Karma Chakrathe Poorthiyakkunnu',
+            'synergy': 'Naalu ghatakangaleyum cherkkuvaan 88% Samagra Jeevitha Soochika kanakkakkunnu.',
+            'connectsTo': 'Jeevitha vijayathe athmeeya valarchayumaayi bandhippichu chakram poorthiyakkunnu.',
+            'practicalImpact': 'Divasavum ningalude jeevitha santhulanam vilayiruthi samadhanathode munneroo.',
+            'nextName': 'Jyothisham',
+          },
+        ];
+
       default:
         return [
           {
@@ -7921,15 +8523,17 @@ class _UnifiedFivePillarsLifeRiverState extends State<UnifiedFivePillarsLifeRive
   }
 
   void _speakFlowExplanation(BuildContext context, Map<String, dynamic> pillar, AppLanguage lang) {
-    final speechText = switch (lang) {
+    final voiceLang = TtsService.canonicalVoiceLanguage(lang);
+    final voicePillar = voiceLang == lang ? pillar : _getPillars(voiceLang)[_activeNode];
+    final speechText = switch (voiceLang) {
       AppLanguage.telugu =>
-        '${pillar['name']}. ఇది ${pillar['role']}. ఇది ${pillar['fedFrom']} నుండి శక్తిని పొందుతుంది. మరియు ${pillar['feedsInto']} లోకి ప్రవహిస్తుంది. ${pillar['synergy']} ${pillar['practicalImpact']}',
+        '${voicePillar['name']}. ఇది ${voicePillar['role']}. ఇది ${voicePillar['fedFrom']} నుండి శక్తిని పొందుతుంది. మరియు ${voicePillar['feedsInto']} లోకి ప్రవహిస్తుంది. ${voicePillar['synergy']} ${voicePillar['practicalImpact']}',
       AppLanguage.malayalam =>
-        '${pillar['name']}. ഇത് ${pillar['role']}. ഇത് ${pillar['fedFrom']} വഴി ശക്തി പ്രാപിക്കുന്നു, കൂടാതെ ${pillar['feedsInto']} ലേക്ക് ഒഴുകുന്നു. ${pillar['synergy']} ${pillar['practicalImpact']}',
+        '${voicePillar['name']}. ഇത് ${voicePillar['role']}. ഇത് ${voicePillar['fedFrom']} വഴി ശക്തി പ്രാപിക്കുന്നു, കൂടാതെ ${voicePillar['feedsInto']} ലേക്ക് ഒഴുകുന്നു. ${voicePillar['synergy']} ${voicePillar['practicalImpact']}',
       _ =>
-        '${pillar['name']}. Role: ${pillar['role']}. Fed from: ${pillar['fedFrom']}. Feeds into: ${pillar['feedsInto']}. ${pillar['synergy']} Practical impact: ${pillar['practicalImpact']}',
+        '${voicePillar['name']}. Role: ${voicePillar['role']}. Fed from: ${voicePillar['fedFrom']}. Feeds into: ${voicePillar['feedsInto']}. ${voicePillar['synergy']} Practical impact: ${voicePillar['practicalImpact']}',
     };
-    TtsService.instance.speak(speechText, language: lang);
+    TtsService.instance.speak(speechText, language: voiceLang);
   }
 
   @override
@@ -7946,32 +8550,42 @@ class _UnifiedFivePillarsLifeRiverState extends State<UnifiedFivePillarsLifeRive
 
     final fedFromLabel = switch (lang) {
       AppLanguage.telugu => '◀ ఇన్పుట్ (ఎక్కడి నుండి వచ్చింది):',
+      AppLanguage.tanglish => '◀ Input (Ekkadi Nundi Vachindi):',
       AppLanguage.malayalam => '◀ ഇൻപുട്ട് (എവിടെ നിന്ന് ലഭിക്കുന്നു):',
-      _ => '◀ Fed From (Incoming Power):',
+      AppLanguage.manglish => '◀ Input (Evide Ninnu Kittunnu):',
+      AppLanguage.english => '◀ Fed From (Incoming Power):',
     };
 
     final feedsIntoLabel = switch (lang) {
       AppLanguage.telugu => '▶ అవుట్‌పుట్ (ఎక్కడికి వెళుతుంది):',
+      AppLanguage.tanglish => '▶ Output (Ekkadiki Velthundi):',
       AppLanguage.malayalam => '▶ ഔട്ട്പുട്ട് (എങ്ങോട്ട് ഒഴുകുന്നു):',
-      _ => '▶ Feeds Into (Outgoing Synergy):',
+      AppLanguage.manglish => '▶ Output (Engottu Ozhukunnu):',
+      AppLanguage.english => '▶ Feeds Into (Outgoing Synergy):',
     };
 
     final whyConnectsLabel = switch (lang) {
       AppLanguage.telugu => '🔗 ఇవి ఎలా అనుసంధానమై ఉన్నాయి:',
+      AppLanguage.tanglish => '🔗 Ivi Ela Kalisi Unnayi:',
       AppLanguage.malayalam => '🔗 ഇവ എങ്ങനെ പരസ്പരം ബന്ധപ്പെട്ടിരിക്കുന്നു:',
-      _ => '🔗 How These Form One Connected Flow:',
+      AppLanguage.manglish => '🔗 Iva Engane Bandhappettirikkunnu:',
+      AppLanguage.english => '🔗 How These Form One Connected Flow:',
     };
 
     final impactLabel = switch (lang) {
       AppLanguage.telugu => '⚡ ప్రత్యక్ష దైనందిన ప్రయోజనం:',
+      AppLanguage.tanglish => '⚡ Rojuwari Prayojanam:',
       AppLanguage.malayalam => '⚡ ദൈനംദിന ജീവിതത്തിലെ മാറ്റം:',
-      _ => '⚡ Practical Real-World Impact:',
+      AppLanguage.manglish => '⚡ Divasari Jeevithathile Maattam:',
+      AppLanguage.english => '⚡ Practical Real-World Impact:',
     };
 
     final listenBtnLabel = switch (lang) {
       AppLanguage.telugu => 'వినండి 🔊',
+      AppLanguage.tanglish => 'Vinandi 🔊',
       AppLanguage.malayalam => 'കേൾക്കുക 🔊',
-      _ => 'Listen 🔊',
+      AppLanguage.manglish => 'Kelkkoo 🔊',
+      AppLanguage.english => 'Listen 🔊',
     };
 
     return Container(
@@ -7994,42 +8608,48 @@ class _UnifiedFivePillarsLifeRiverState extends State<UnifiedFivePillarsLifeRive
           // Header Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [activeColor, activeColor.withValues(alpha: 0.7)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.all_inclusive_rounded, color: Colors.white, size: 22),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [activeColor, activeColor.withValues(alpha: 0.7)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
+                        shape: BoxShape.circle,
                       ),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                      child: const Icon(Icons.all_inclusive_rounded, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.deepNavy,
+                            ),
+                          ),
+                          Text(
+                            subtitle,
+                            style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -8154,20 +8774,25 @@ class _UnifiedFivePillarsLifeRiverState extends State<UnifiedFivePillarsLifeRive
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Icon(active['icon'] as IconData, color: activeColor, size: 22),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${active['name']} • ${active['role']}',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: activeColor,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(active['icon'] as IconData, color: activeColor, size: 22),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${active['name']} • ${active['role']}',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: activeColor,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: () => _speakFlowExplanation(context, active, lang),
                       icon: const Icon(Icons.volume_up_rounded, size: 14),
@@ -8451,18 +9076,24 @@ class _CyberHolographicOrbWidgetState extends State<CyberHolographicOrbWidget>
     final lang = AppLanguageService.instance.currentLanguage;
     final title = switch (lang) {
       AppLanguage.telugu => 'హోలోగ్రాఫిక్ సైబర్-ఆర్బ్ & XP కోర్',
+      AppLanguage.tanglish => 'Shakti Chakra Orb & Mano Balam',
       AppLanguage.malayalam => 'ഹോളോഗ്രാഫിക് സൈബർ ഓർബ് & എക്സ്പി കോർ',
-      _ => 'Holographic Cyber-Orb & XP Core',
+      AppLanguage.manglish => 'Oorjja Chakra Orb & Manobalam',
+      AppLanguage.english => 'Holographic Cyber-Orb & XP Core',
     };
     final subtitle = switch (lang) {
       AppLanguage.telugu => 'మీ దైనందిన ఏకాగ్రత మరియు శక్తి ప్రవాహం',
+      AppLanguage.tanglish => 'Mee dainandina ekagrata mariyu shakti pravaham',
       AppLanguage.malayalam => 'നിങ്ങളുടെ ദൈനംദിന ഏകാഗ്രതയും ഊർജ്ജ പ്രവാഹവും',
-      _ => 'Real-time cognitive focus & neural stamina flow',
+      AppLanguage.manglish => 'Ningalude divasari ekagrathayum oorjja pravahavum',
+      AppLanguage.english => 'Real-time cognitive focus & neural stamina flow',
     };
     final tapHint = switch (lang) {
       AppLanguage.telugu => 'ఆర్బ్‌పై నొక్కండి: ఎనర్జీ బరస్ట్ ✨',
+      AppLanguage.tanglish => 'Orb Pai Nokkandi: Shakti Uttejam ✨',
       AppLanguage.malayalam => 'ഓർബിൽ ടാപ്പ് ചെയ്യുക: ഊർജ്ജ സ്ഫോടനം ✨',
-      _ => 'Tap Orb for Energy Surge ✨',
+      AppLanguage.manglish => 'Orb-il Touch Cheyyoo: Oorjja Unarvu ✨',
+      AppLanguage.english => 'Tap Orb for Energy Surge ✨',
     };
 
     return Container(
@@ -8488,20 +9119,25 @@ class _CyberHolographicOrbWidgetState extends State<CyberHolographicOrbWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.motion_photos_on_rounded, color: Color(0xFF00CEC9), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.motion_photos_on_rounded, color: Color(0xFF00CEC9), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
@@ -8561,9 +9197,12 @@ class _CyberHolographicOrbWidgetState extends State<CyberHolographicOrbWidget>
                 children: [
                   const Icon(Icons.touch_app_rounded, color: Color(0xFFFF7675), size: 14),
                   const SizedBox(width: 6),
-                  Text(
-                    tapHint,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                  Flexible(
+                    child: Text(
+                      tapHint,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                   ),
                 ],
               ),
@@ -8688,13 +9327,17 @@ class _ExecutiveBiorhythmMatrixCardState extends State<ExecutiveBiorhythmMatrixC
     final lang = AppLanguageService.instance.currentLanguage;
     final title = switch (lang) {
       AppLanguage.telugu => 'ఎగ్జిక్యూటివ్ బయోరిథమ్ & కాగ్నిటివ్ స్పెక్ట్రమ్',
+      AppLanguage.tanglish => 'Vrutti Jeeva Laya & Medho Tharangam',
       AppLanguage.malayalam => 'എക്സിക്യൂട്ടീവ് ബയോറിഥം & കോഗ്നിറ്റീവ് സ്പെക്ട്രം',
-      _ => 'Executive Bio-Rhythm & Cognitive Spectrum',
+      AppLanguage.manglish => 'Thozhil Jaiva Thalam & Buddhi Tharangam',
+      AppLanguage.english => 'Executive Bio-Rhythm & Cognitive Spectrum',
     };
     final subtitle = switch (lang) {
       AppLanguage.telugu => '3-ఛానల్ లైవ్ బయోమెట్రిక్ వేవ్‌ఫామ్ (ఫోకస్, జీవక్రియ, నిశ్చలత)',
+      AppLanguage.tanglish => 'Ekagrata, Jeevakriya mariyu Shanthi Jeeva Tharangam',
       AppLanguage.malayalam => '3-ചാനൽ ലൈവ് ബയോമെട്രിക് തരംഗം (ശ്രദ്ധ, ഉപാപചയം, ശാന്തത)',
-      _ => '3-Channel Live Biometric Waveform (Focus, Metabolism & Calm)',
+      AppLanguage.manglish => 'Shraddha, Dahanam, Shanthi Jaiva Tharangam',
+      AppLanguage.english => '3-Channel Live Biometric Waveform (Focus, Metabolism & Calm)',
     };
 
     return Container(
@@ -8717,20 +9360,25 @@ class _ExecutiveBiorhythmMatrixCardState extends State<ExecutiveBiorhythmMatrixC
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.water_drop_rounded, color: Color(0xFF2563EB), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.deepNavy,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.water_drop_rounded, color: Color(0xFF2563EB), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -8765,12 +9413,14 @@ class _ExecutiveBiorhythmMatrixCardState extends State<ExecutiveBiorhythmMatrixC
           const SizedBox(height: 12),
 
           // Legend
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceAround,
             children: [
-              _buildLegend(const Color(0xFF2563EB), 'Cognitive (88%)'),
-              _buildLegend(const Color(0xFF0D9488), 'Metabolism (76%)'),
-              _buildLegend(const Color(0xFF8B5CF6), 'Serenity (92%)'),
+              _buildLegend(const Color(0xFF2563EB), avaraTr('Cognitive (88%)')),
+              _buildLegend(const Color(0xFF0D9488), avaraTr('Metabolism (76%)')),
+              _buildLegend(const Color(0xFF8B5CF6), avaraTr('Serenity (92%)')),
             ],
           ),
         ],
@@ -8784,7 +9434,7 @@ class _ExecutiveBiorhythmMatrixCardState extends State<ExecutiveBiorhythmMatrixC
       children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
-        Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+        Flexible(child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color))),
       ],
     );
   }
@@ -8909,13 +9559,17 @@ class _SacredChakraKundaliniMandalaState extends State<SacredChakraKundaliniMand
     final lang = AppLanguageService.instance.currentLanguage;
     final title = switch (lang) {
       AppLanguage.telugu => 'సప్త చక్రాలు & పంచ ప్రాణ చైతన్య చక్రం',
+      AppLanguage.tanglish => 'Saptha Chakralu & Pancha Prana Mandalam',
       AppLanguage.malayalam => 'സപ്ത ചക്രങ്ങളും പഞ്ച പ്രാണ ചൈതന്യ ചക്രവും',
-      _ => 'Sacred 7-Chakras & Pancha Prana Mandala',
+      AppLanguage.manglish => 'Saptha Chakrangal & Pancha Prana Mandalam',
+      AppLanguage.english => 'Sacred 7-Chakras & Pancha Prana Mandala',
     };
     final subtitle = switch (lang) {
       AppLanguage.telugu => 'ఆత్మ శాంతి, నాడీ ప్రవాహం & దీప జ్యోతి ధ్యానం',
+      AppLanguage.tanglish => 'Athma Shanthi, Naadi Pravaham & Deepa Jyothi Dhyanam',
       AppLanguage.malayalam => 'ആത്മീയ ശാന്തി, നാഡീ പ്രവാഹം & ദീപ ജ്യോതി ധ്യാനം',
-      _ => 'Inner serenity, pranic vitality & sacred diya flame meditation',
+      AppLanguage.manglish => 'Athmeeya Shanthi, Naadi Pravaham & Deepa Jyothi Dhyanam',
+      AppLanguage.english => 'Inner serenity, pranic vitality & sacred diya flame meditation',
     };
 
     return Container(
@@ -8938,20 +9592,25 @@ class _SacredChakraKundaliniMandalaState extends State<SacredChakraKundaliniMand
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.spa_rounded, color: Color(0xFFB45309), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF78350F),
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.spa_rounded, color: Color(0xFFB45309), size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF78350F),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -9492,28 +10151,33 @@ class _VedicCosmicStarfieldWidgetState extends State<VedicCosmicStarfieldWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.25),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6366F1).withValues(alpha: 0.25),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.stars_rounded, color: Color(0xFFA5B4FC), size: 18),
                     ),
-                    child: const Icon(Icons.stars_rounded, color: Color(0xFFA5B4FC), size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    headerTitle,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        headerTitle,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -9785,33 +10449,38 @@ class _PranaBioResonanceWidgetState extends State<PranaBioResonanceWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF14B8A6).withValues(alpha: 0.22),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF14B8A6).withValues(alpha: 0.22),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.spa_rounded, color: Color(0xFF2DD4BF), size: 18),
                     ),
-                    child: const Icon(Icons.spa_rounded, color: Color(0xFF2DD4BF), size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    switch (lang) {
-                      AppLanguage.telugu => 'ప్రాణాయామ పవిత్ర కమల తరంగాలు',
-                      AppLanguage.tanglish => 'Prana Bio-Resonance Lotus Pulse',
-                      AppLanguage.malayalam => 'പ്ാണായാമ പവിത്ര താമര തരംഗങ്ങൾ',
-                      AppLanguage.manglish => 'Prana Bio-Resonance Lotus Pulse',
-                      AppLanguage.english => 'Prana Bio-Resonance Breathwork Lotus',
-                    },
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        switch (lang) {
+                          AppLanguage.telugu => 'ప్రాణాయామ పవిత్ర కమల తరంగాలు',
+                          AppLanguage.tanglish => 'Prana Bio-Resonance Lotus Pulse',
+                          AppLanguage.malayalam => 'പ്ാണായാമ പവിത്ര താമര തരംഗങ്ങൾ',
+                          AppLanguage.manglish => 'Prana Bio-Resonance Lotus Pulse',
+                          AppLanguage.english => 'Prana Bio-Resonance Breathwork Lotus',
+                        },
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -9846,22 +10515,28 @@ class _PranaBioResonanceWidgetState extends State<PranaBioResonanceWidget>
                 if (t < 0.33) {
                   phaseText = switch (lang) {
                     AppLanguage.telugu => 'శ్వాస తీసుకోండి (పూర్ణ పూరక)',
+                    AppLanguage.tanglish => 'SHWASA THEESUKONDI (POORAKA)',
                     AppLanguage.malayalam => 'ശ്വാസം എടുക്കുക (പൂരകം)',
-                    _ => 'INHALE • ABSORB PRANA (4s)',
+                    AppLanguage.manglish => 'SHWASAM EDUKKOO (POORAKAM)',
+                    AppLanguage.english => 'INHALE • ABSORB PRANA (4s)',
                   };
                   phaseColor = const Color(0xFF2DD4BF);
                 } else if (t < 0.66) {
                   phaseText = switch (lang) {
                     AppLanguage.telugu => 'శ్వాస నిలుపుకోండి (అంతః కుంభక)',
+                    AppLanguage.tanglish => 'SHWASA AAPANDI (KUMBHAKA)',
                     AppLanguage.malayalam => 'ശ്വാസം നിർത്തുക (കുംഭകം)',
-                    _ => 'HOLD • INTERNAL CALM (4s)',
+                    AppLanguage.manglish => 'SHWASAM NIRTHOO (KUMBHAKAM)',
+                    AppLanguage.english => 'HOLD • INTERNAL CALM (4s)',
                   };
                   phaseColor = const Color(0xFFFBBF24);
                 } else {
                   phaseText = switch (lang) {
                     AppLanguage.telugu => 'శ్వాస వదలండి (ప్రశాంత రేచక)',
+                    AppLanguage.tanglish => 'SHWASA VADALANDI (RECHAKA)',
                     AppLanguage.malayalam => 'ശ്വാസം വിടുക (രേചകം)',
-                    _ => 'EXHALE • RELEASE TENSION (4s)',
+                    AppLanguage.manglish => 'SHWASAM VIDOO (RECHAKAM)',
+                    AppLanguage.english => 'EXHALE • RELEASE TENSION (4s)',
                   };
                   phaseColor = const Color(0xFFA78BFA);
                 }
@@ -10101,9 +10776,9 @@ class _NavaratnaPlanetaryTalismanWidgetState
 
     final title = switch (lang) {
       AppLanguage.telugu => 'నవరత్న ఖగోళ తాయెత్తు & రత్నశక్తి',
-      AppLanguage.tanglish => 'Navaratna 9-Planetary Gemstone Talisman',
+      AppLanguage.tanglish => 'Navaratna Graha Rathna Shakthi',
       AppLanguage.malayalam => 'നവരത്ന ഖഗോള താലിസ്മാൻ',
-      AppLanguage.manglish => 'Navaratna 9-Planetary Gemstone Talisman',
+      AppLanguage.manglish => 'Navaratna Graha Rathna Shakthi',
       AppLanguage.english => 'Navaratna 9-Planetary Gemstone Talisman',
     };
 
@@ -10139,27 +10814,32 @@ class _NavaratnaPlanetaryTalismanWidgetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFA855F7).withValues(alpha: 0.25),
-                      shape: BoxShape.circle,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFA855F7).withValues(alpha: 0.25),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.diamond_rounded, color: Color(0xFFE9D5FF), size: 18),
                     ),
-                    child: const Icon(Icons.diamond_rounded, color: Color(0xFFE9D5FF), size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -10248,20 +10928,26 @@ class _NavaratnaPlanetaryTalismanWidgetState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      activeGem['name'] as String,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: activeGem['color'] as Color,
+                    Expanded(
+                      child: Text(
+                        activeGem['name'] as String,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: activeGem['color'] as Color,
+                        ),
                       ),
                     ),
-                    Text(
-                      activeGem['graha'] as String,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        activeGem['graha'] as String,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],

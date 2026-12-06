@@ -1,10 +1,31 @@
 import 'dart:core';
 
+import 'package:avara_astrology_trial/services/app_language_service.dart';
+
 /// Supported language modes for the AVARA Vedic Astrology assistant.
 enum AvaraLanguageMode {
   english,
   telugu,
   tanglish,
+  malayalam,
+  manglish,
+}
+
+extension AvaraLanguageModeExtension on AvaraLanguageMode {
+  String get groqInstructionLabel {
+    switch (this) {
+      case AvaraLanguageMode.english:
+        return 'clear, natural English';
+      case AvaraLanguageMode.telugu:
+        return 'natural Telugu script (తెలుగు లిపి only)';
+      case AvaraLanguageMode.tanglish:
+        return 'pure spoken Telugu written strictly in English A-Z letters (Tanglish transliteration ONLY, NOT English sentences)';
+      case AvaraLanguageMode.malayalam:
+        return 'natural Malayalam script (മലയാളം ലിപി only)';
+      case AvaraLanguageMode.manglish:
+        return 'pure spoken Malayalam written strictly in English A-Z letters (Manglish transliteration ONLY, NOT English sentences)';
+    }
+  }
 }
 
 /// Result returned by [LanguageValidator.validate].
@@ -37,21 +58,36 @@ class LanguageValidationResult {
       'LanguageValidationResult(supported: $isSupported, mode: $mode, lang: $detectedLanguageName)';
 }
 
-/// Strict 3-language validator and detector for AVARA.
+/// Strict 5-language validator and detector for AVARA.
 ///
 /// Accepted languages:
 /// 1. English
 /// 2. Telugu (native Telugu script `\u0C00-\u0C7F`)
-/// 3. Telugu + English mixed (Tanglish / Telugu transliteration in Latin script)
-///
-/// Any other language (Hindi, Tamil, Kannada, Malayalam, etc.) is rejected with:
-/// *"Sorry! AVARA currently supports only English, Telugu, and Telugu-English mixed conversations. Please ask your question in one of these languages."*
+/// 3. Telugu + English mixed (Tanglish)
+/// 4. Malayalam (native Malayalam script `\u0D00-\u0D7F`)
+/// 5. Malayalam + English mixed (Manglish)
 class LanguageValidator {
   LanguageValidator._();
 
+  /// Maps UI [AppLanguage] selection directly to [AvaraLanguageMode].
+  static AvaraLanguageMode modeFromAppLanguage(AppLanguage lang) {
+    switch (lang) {
+      case AppLanguage.english:
+        return AvaraLanguageMode.english;
+      case AppLanguage.telugu:
+        return AvaraLanguageMode.telugu;
+      case AppLanguage.tanglish:
+        return AvaraLanguageMode.tanglish;
+      case AppLanguage.malayalam:
+        return AvaraLanguageMode.malayalam;
+      case AppLanguage.manglish:
+        return AvaraLanguageMode.manglish;
+    }
+  }
+
   /// The canonical rejection message required by AVARA.
   static const String rejectionMessage =
-      'Sorry! AVARA currently supports only English, Telugu, and Telugu-English mixed conversations. Please ask your question in one of these languages.';
+      'Sorry! AVARA currently supports English, Telugu, Tanglish, Malayalam, and Manglish conversations. Please ask your question in one of these languages.';
 
   // ---------------------------------------------------------------------------
   // Unsupported Unicode Script Ranges
@@ -85,8 +121,6 @@ class LanguageValidator {
       if (rune >= 0x0B80 && rune <= 0x0BFF) return true;
       // Kannada
       if (rune >= 0x0C80 && rune <= 0x0CFF) return true;
-      // Malayalam
-      if (rune >= 0x0D00 && rune <= 0x0D7F) return true;
       // Sinhala
       if (rune >= 0x0D80 && rune <= 0x0DFF) return true;
       // Arabic / Urdu
@@ -111,26 +145,33 @@ class LanguageValidator {
   // Explicit Requests for Unsupported Languages
   // ---------------------------------------------------------------------------
   static final RegExp _unsupportedLangRequest = RegExp(
-    r'\b(?:in\s+)?(tamil|hindi|kannada|malayalam|bengali|marathi|gujarati|punjabi|urdu|french|spanish|german|russian|chinese|japanese|korean)(?:\s+(?:language|bhasha|la|lo|me))?\b',
+    r'\b(?:in\s+)?(tamil|hindi|kannada|bengali|marathi|gujarati|punjabi|urdu|french|spanish|german|russian|chinese|japanese|korean)(?:\s+(?:language|bhasha|la|lo|me))?\b',
     caseSensitive: false,
   );
 
   // ---------------------------------------------------------------------------
   // Romanized Unsupported Language Tokens
   // ---------------------------------------------------------------------------
-  // Tokens that clearly identify romanized Hindi, Tamil, Kannada, or Malayalam
-  // and are NOT part of Telugu/Tanglish vocabulary.
+  // Tokens that clearly identify romanized Hindi, Tamil, or Kannada
+  // and are NOT part of Telugu/Tanglish or Malayalam/Manglish vocabulary.
   static final RegExp _romanizedUnsupported = RegExp(
-    r'\b(?:mera|meri|mere|bhavishya|batao|bataiye|kaisa|kaisi|hoga|hogi|apna|apni|mujhko|kripya|karega|karegi|kyu|kyun|sollunga|theriyuma|epadi|irukum|enakku|ungala|solla|helu|hege|beku|gothu|parayumo|enthanu)\b',
+    r'\b(?:mera|meri|mere|bhavishya|batao|bataiye|kaisa|kaisi|hoga|hogi|apna|apni|mujhko|kripya|karega|karegi|kyu|kyun|sollunga|theriyuma|epadi|irukum|enakku|ungala|solla|helu|hege|beku|gothu)\b',
     caseSensitive: false,
   );
 
   // ---------------------------------------------------------------------------
-  // Telugu Script Check (U+0C00 to U+0C7F)
+  // Telugu & Malayalam Script Checks
   // ---------------------------------------------------------------------------
   static bool hasTeluguScript(String text) {
     for (final rune in text.runes) {
       if (rune >= 0x0C00 && rune <= 0x0C7F) return true;
+    }
+    return false;
+  }
+
+  static bool hasMalayalamScript(String text) {
+    for (final rune in text.runes) {
+      if (rune >= 0x0D00 && rune <= 0x0D7F) return true;
     }
     return false;
   }
@@ -157,6 +198,15 @@ class LanguageValidator {
     // Postpositions & linkers
     'gurinchi', 'prakaram', 'batti', 'battie', 'kante', 'tho', 'kosam',
     'lo', 'ki', 'ku', 'ani', 'kuda', 'mariyu', 'inka', 'inkaa',
+  };
+
+  static const Set<String> _manglishTokens = {
+    'ente', 'enikku', 'njan', 'ningalude', 'ningalkku', 'namukku', 'ithu',
+    'athu', 'enthu', 'enthanu', 'engane', 'eppol', 'eppo', 'eppozhanu',
+    'eppozhaanu', 'evide', 'aaru', 'parayoo', 'parayumo', 'parayu', 'nokkoo',
+    'cheyyoo', 'cheyyaam', 'aano', 'aanu', 'undo', 'undu', 'kittumo',
+    'vivaham', 'kalyanam', 'joli', 'bhavi', 'nakshathram', 'aarogyam',
+    'samayam', 'patti', 'kurichu', 'pinne', 'pinneyum', 'mathi', 'ille',
   };
 
   /// Tokenizes string into lowercase alphanumeric words.
@@ -213,9 +263,26 @@ class LanguageValidator {
       );
     }
 
-    // 4. Native Telugu script check
+    // 4. Native Telugu & Malayalam script checks
     final hasTelugu = hasTeluguScript(clean);
+    final hasMalayalam = hasMalayalamScript(clean);
     final hasLatin = RegExp(r'[a-zA-Z]').hasMatch(clean);
+
+    if (hasMalayalam && !hasLatin) {
+      return LanguageValidationResult(
+        isSupported: true,
+        mode: AvaraLanguageMode.malayalam,
+        originalText: text,
+      );
+    }
+
+    if (hasMalayalam && hasLatin) {
+      return LanguageValidationResult(
+        isSupported: true,
+        mode: AvaraLanguageMode.manglish,
+        originalText: text,
+      );
+    }
 
     if (hasTelugu && !hasLatin) {
       // Pure Telugu script
@@ -235,13 +302,25 @@ class LanguageValidator {
       );
     }
 
-    // 5. Pure Latin script: determine if Tanglish or English
+    // 5. Pure Latin script: determine if Tanglish, Manglish, or English
     final tokens = _tokenize(clean);
     int tanglishMatches = 0;
+    int manglishMatches = 0;
     for (final t in tokens) {
       if (_tanglishTokens.contains(t)) {
         tanglishMatches++;
       }
+      if (_manglishTokens.contains(t)) {
+        manglishMatches++;
+      }
+    }
+
+    if (manglishMatches > tanglishMatches && manglishMatches > 0) {
+      return LanguageValidationResult(
+        isSupported: true,
+        mode: AvaraLanguageMode.manglish,
+        originalText: text,
+      );
     }
 
     // If any distinct Tanglish marker is found, classify as Tanglish
@@ -272,7 +351,11 @@ class LanguageValidator {
         case AvaraLanguageMode.telugu:
           return 'వేద జ్యోతిష్యం ప్రకారం లగ్నం (Ascendant) మరియు భావాలు ప్రతి రెండు గంటలకు ఒక రాశి మారుతాయి. ఖచ్చితమైన లగ్నం గణించడానికి మీ పుట్టిన సమయం (TOB) తప్పనిసరి. దయచేసి మీ పుట్టిన సమయం తెలపండి. (గమనిక: ఖచ్చితమైన సమయం లేకుండా చంద్ర రాశి మరియు గ్రహ స్థితులను మాత్రమే గణించవచ్చు).';
         case AvaraLanguageMode.tanglish:
-          return 'Vedic astrology prakaram Lagna (Ascendant) mariyu bhavas prathi 2 hours ki maaruthaayi. Accurate Lagna calculation kosam exact Time of Birth (TOB) avasaram. Please mee birth time telisthe share cheyandi. (Note: Birth time lekunda Chandra Rashi mariyu general planetary positions maatrame cheppavachhu).';
+          return 'Veda Jyotisham prakaram Lagnam mariyu bhavalu prathi rendu gantalaku okka rashi maaruthaayi. Khachitamaina Lagnam ganana kosam mee puttina samayam (TOB) chala avasaram. Dayachesi mee puttina samayam thelisthe ivvandi. (Gamanika: Puttina samayam lekapoyina Chandra Rashi mariyu graha sthithulu chudavachhu).';
+        case AvaraLanguageMode.malayalam:
+          return 'വേദ ജ്യോതിഷം അനുസരിച്ച് ലഗ്നവും (Ascendant) ഭാവങ്ങളും ഏകദേശം രണ്ട് മണിക്കൂറിലൊരിക്കൽ മാറുന്നു. കൃത്യമായ ലഗ്നം കണക്കാക്കാൻ ജനന സമയം (TOB) ആവശ്യമാണ്. ദയവായി ജനന സമയം പങ്കുവയ്ക്കൂ. (കുറിപ്പ്: സമയമില്ലെങ്കിലും ചന്ദ്രരാശിയും ഗ്രഹനിലയും കാണാം).';
+        case AvaraLanguageMode.manglish:
+          return 'Veda Jyothisham anusarichu Lagnamum bhavangalum ekadesham randu manikkoor koodumbol maarum. Krithyamaya Lagnam kanakkaakkan janana samayam (TOB) nirbandhamaanu. Dayavayi ningalude janana samayam tharoo. (Kurippu: Samayam illelum Chandra Rashi-yum graha nilayum kanakkaakkaam).';
         case AvaraLanguageMode.english:
           return 'In Vedic astrology, your Lagna (Ascendant) and house placements change signs approximately every two hours. An exact Time of Birth (TOB) is required to calculate your Lagna accurately. Please provide your birth time if available. (Note: Your Moon sign and general planetary placements can still be calculated for the day).';
       }
@@ -285,10 +368,20 @@ class LanguageValidator {
             '- ఖచ్చితమైన పుట్టిన సమయం (TOB)\n'
             '- పుట్టిన ప్రదేశం (POB - నగరం, దేశం)';
       case AvaraLanguageMode.tanglish:
-        return "Mee Vedic birth chart ni chusi accurate ga cheppadaniki, please mee birth details share cheyandi:\n\n"
-            "- Date of Birth (DOB)\n"
-            "- Exact Time of Birth (TOB)\n"
-            "- Place of Birth (POB - city and country)";
+        return "Mee Janma Kundali ni chusi saraina phalithalu cheppadaniki, dayachesi mee birth details ivvandi:\n\n"
+            "- Puttina Thedhi (DOB - Roju/Nela/Samvatsaram)\n"
+            "- Puttina Samayam (TOB - Ganta/Nimisham)\n"
+            "- Puttina Ooru (POB - Nagaram, Desham)";
+      case AvaraLanguageMode.malayalam:
+        return 'നിങ്ങളുടെ വേദ ജാതകം പരിശോധിച്ച് കൃത്യമായ വിവരങ്ങൾ നൽകുന്നതിന്, ദയവായി ജനന വിവരങ്ങൾ നൽകൂ:\n\n'
+            '- ജനന തീയതി (DOB - ദിവസം/മാസം/വർഷം)\n'
+            '- കൃത്യമായ ജനന സമയം (TOB)\n'
+            '- ജനിച്ച സ്ഥലം (POB - നഗരം, രാജ്യം)';
+      case AvaraLanguageMode.manglish:
+        return "Ningalude Vedic birth chart nokki krithyamaya vivarangal parayaan, dayavayi janana vivarangal tharoo:\n\n"
+            "- Janana Theeyathi (DOB - Divasam/Masam/Varsham)\n"
+            "- Janana Samayam (TOB - Manikkoor/Nimisham)\n"
+            "- Janicha Sthalam (POB - Nagaram, Rajyam)";
       case AvaraLanguageMode.english:
         return "I'd love to explore that through your Vedic birth chart. Please share your birth details:\n\n"
             "- Date of Birth (DOB)\n"

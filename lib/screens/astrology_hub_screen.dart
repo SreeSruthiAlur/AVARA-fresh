@@ -171,9 +171,9 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Feature Locked: Astrologer Consultation',
-              style: TextStyle(
+            Text(
+              avaraTr('Feature Locked: Astrologer Consultation'),
+              style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
                 color: AppColors.deepNavy,
@@ -181,9 +181,9 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'To ensure personalized guidance, 1-on-1 consultations with verified human astrologers unlock when you complete a 7-day self-help habit streak or enter an invite code.',
-              style: TextStyle(
+            Text(
+              avaraTr('To ensure personalized guidance, 1-on-1 consultations with verified human astrologers unlock when you complete a 7-day self-help habit streak or enter an invite code.'),
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.secondaryText,
                 height: 1.4,
@@ -198,16 +198,16 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.border),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.workspace_premium_rounded, color: Color(0xFFF59E0B), size: 24),
-                  SizedBox(width: 12),
+                  const Icon(Icons.workspace_premium_rounded, color: Color(0xFFF59E0B), size: 24),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Your Self-Help Streak', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        Text('3 of 7 days completed • 4 days remaining to unlock', style: TextStyle(fontSize: 11, color: AppColors.secondaryText)),
+                        Text(avaraTr('Your Self-Help Streak'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                        Text(avaraTr('3 of 7 days completed • 4 days remaining to unlock'), style: const TextStyle(fontSize: 11, color: AppColors.secondaryText)),
                       ],
                     ),
                   ),
@@ -230,12 +230,12 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('Preview Astrologers Directory', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(avaraTr('Preview Astrologers Directory'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Back to Astrology Hub', style: TextStyle(color: AppColors.secondaryText)),
+              child: Text(avaraTr('Back to Astrology Hub'), style: const TextStyle(color: AppColors.secondaryText)),
             ),
           ],
         ),
@@ -245,158 +245,163 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tr = AppLanguageService.instance.tr;
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        final tr = AppLanguageService.instance.tr;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(tr('astrology_title'), style: Theme.of(context).textTheme.titleLarge),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue),
-            tooltip: 'Scientific Facts & Vedic Wisdom',
-            onPressed: () => FactPopup.show(context, category: 'astrology'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.language_rounded),
-            onPressed: () => LanguageSelectorSheet.show(context),
-            tooltip: tr('lang_switch_title'),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Hero card
-            AvaraSurfaceCard(
-              backgroundColor: AppColors.lavender,
-              borderColor: null,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('astrology_hero_title'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Vedic Self-Help & Life Guidance',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.violet,
-                          fontWeight: FontWeight.w600,
-                        ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Timeless planetary wisdom connected with modern behavioral science to uplift your day.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: AppColors.secondaryText),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  const ZodiacCelestialOrbitWidget(),
-                ],
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(tr('astrology_title'), style: Theme.of(context).textTheme.titleLarge),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue),
+                tooltip: avaraTr('Scientific Facts & Vedic Wisdom'),
+                onPressed: () => FactPopup.show(context, category: 'astrology'),
               ),
-            ),
-            const SizedBox(height: 24),
-
-            // Birth Profile Survey Status Banner (allows viewing/updating saved details anytime)
-            _buildBirthProfileStatusCard(),
-            const SizedBox(height: 16),
-
-            // Navigation tiles
-            _HubTile(
-              icon: Icons.auto_awesome,
-              iconColor: AppColors.blue,
-              iconBg: AppColors.lightBlue,
-              label: 'Ask a Question (Everyday Guidance)',
-              subtitle: 'Relatable life questions with instant explanations',
-              onTap: _onAskQuestionTap,
-            ),
-            const SizedBox(height: 12),
-
-            // Point 6: Explore Topics with Bubbles of Love, Education, Career (NO CHATBOT)
-            _HubTile(
-              icon: Icons.bubble_chart_rounded,
-              iconColor: AppColors.violet,
-              iconBg: AppColors.lightPink,
-              label: 'Explore Topics (Love, Education, Career)',
-              subtitle: 'Interactive self-help bubbles, remedies & science',
-              badgeText: 'Interactive Bubbles',
-              badgeColor: AppColors.violet,
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ExploreTopicsScreen(),
+              IconButton(
+                icon: const Icon(Icons.language_rounded),
+                onPressed: () => LanguageSelectorSheet.show(context),
+                tooltip: tr('lang_switch_title'),
+              ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Hero card
+                AvaraSurfaceCard(
+                  backgroundColor: AppColors.lavender,
+                  borderColor: null,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr('astrology_hero_title'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        avaraTr('Vedic Self-Help & Life Guidance'),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: AppColors.violet,
+                              fontWeight: FontWeight.w600,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        avaraTr('Timeless planetary wisdom connected with modern behavioral science to uplift your day.'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: AppColors.secondaryText),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      const ZodiacCelestialOrbitWidget(),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
+                const SizedBox(height: 24),
 
-            // Point 7: Lock to the Talk to Astrology feature
-            _HubTile(
-              icon: Icons.person_search_outlined,
-              iconColor: const Color(0xFFE65100),
-              iconBg: const Color(0xFFFFF3E0),
-              label: 'Talk to an Astrologer',
-              subtitle: '1-on-1 Certified Pandit Consultation',
-              isLocked: true,
-              badgeText: '🔒 Locked (VIP)',
-              badgeColor: const Color(0xFFE65100),
-              onTap: () => _showLockedAstrologerDialog(context),
-            ),
-            const SizedBox(height: 18),
+                // Birth Profile Survey Status Banner (allows viewing/updating saved details anytime)
+                _buildBirthProfileStatusCard(),
+                const SizedBox(height: 16),
 
-            // Fact Banner Button
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.lightbulb_rounded, color: Color(0xFFF59E0B), size: 24),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Did You Know?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        Text('Lunar cycles correlate directly with sleep chronobiology and mood.', style: TextStyle(fontSize: 11, color: AppColors.secondaryText)),
-                      ],
+                // Navigation tiles
+                _HubTile(
+                  icon: Icons.auto_awesome,
+                  iconColor: AppColors.blue,
+                  iconBg: AppColors.lightBlue,
+                  label: avaraTr('Ask a Question (Everyday Guidance)'),
+                  subtitle: avaraTr('Relatable life questions with instant explanations'),
+                  onTap: _onAskQuestionTap,
+                ),
+                const SizedBox(height: 12),
+
+                // Point 6: Explore Topics with Bubbles of Love, Education, Career (NO CHATBOT)
+                _HubTile(
+                  icon: Icons.bubble_chart_rounded,
+                  iconColor: AppColors.violet,
+                  iconBg: AppColors.lightPink,
+                  label: avaraTr('Explore Topics (Love, Education, Career)'),
+                  subtitle: avaraTr('Interactive self-help bubbles, remedies & science'),
+                  badgeText: avaraTr('Interactive Bubbles'),
+                  badgeColor: AppColors.violet,
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ExploreTopicsScreen(),
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => FactPopup.show(context, category: 'astrology'),
-                    child: const Text('Read Fact', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+                ),
+                const SizedBox(height: 12),
 
-            Text(
-              tr('astrology_disclaimer'),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: AppColors.secondaryText),
-              textAlign: TextAlign.center,
+                // Point 7: Lock to the Talk to Astrology feature
+                _HubTile(
+                  icon: Icons.person_search_outlined,
+                  iconColor: const Color(0xFFE65100),
+                  iconBg: const Color(0xFFFFF3E0),
+                  label: avaraTr('Talk to an Astrologer'),
+                  subtitle: avaraTr('1-on-1 Certified Pandit Consultation'),
+                  isLocked: true,
+                  badgeText: avaraTr('🔒 Locked (VIP)'),
+                  badgeColor: const Color(0xFFE65100),
+                  onTap: () => _showLockedAstrologerDialog(context),
+                ),
+                const SizedBox(height: 18),
+
+                // Fact Banner Button
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.lightbulb_rounded, color: Color(0xFFF59E0B), size: 24),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(avaraTr('Did You Know?'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                            Text(avaraTr('Lunar cycles correlate directly with sleep chronobiology and mood.'), style: const TextStyle(fontSize: 11, color: AppColors.secondaryText)),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => FactPopup.show(context, category: 'astrology'),
+                        child: Text(avaraTr('Read Fact'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Text(
+                  tr('astrology_disclaimer'),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: AppColors.secondaryText),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -404,8 +409,8 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
     final mgr = BirthProfileManager.instance;
     final hasDetails = mgr.hasBirthDetails;
     final subtitleText = hasDetails
-        ? '${mgr.cachedDate} • ${mgr.hasExactTime ? mgr.cachedTime : "Approx. noon"} • ${mgr.cachedPlace}'
-        : 'Add your birth details once so the chatbot answers instantly';
+        ? '${mgr.cachedDate} • ${mgr.hasExactTime ? mgr.cachedTime : avaraTr("Approx. noon")} • ${mgr.cachedPlace}'
+        : avaraTr('Add your birth details once so the chatbot answers instantly');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -442,8 +447,8 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
               children: [
                 Text(
                   hasDetails
-                      ? 'Birth Profile Saved (Active)'
-                      : 'Complete Birth Profile Survey',
+                      ? avaraTr('Birth Profile Saved (Active)')
+                      : avaraTr('Complete Birth Profile Survey'),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -466,7 +471,7 @@ class _AstrologyHubScreenState extends State<AstrologyHubScreen> {
           TextButton(
             onPressed: _openBirthSurvey,
             child: Text(
-              hasDetails ? 'Edit' : 'Set Up',
+              hasDetails ? avaraTr('Edit') : avaraTr('Set Up'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,

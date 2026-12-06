@@ -1,4 +1,5 @@
 import 'package:avara_astrology_trial/models/astrologers_model.dart';
+import 'package:avara_astrology_trial/services/app_language_service.dart';
 import 'package:avara_astrology_trial/services/astrologers_service.dart';
 import 'package:avara_astrology_trial/services/avara_api_client.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
@@ -81,9 +82,9 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Feature Locked: Human Astrologer Consultation',
-              style: TextStyle(
+            Text(
+              avaraTr('Feature Locked: Human Astrologer Consultation'),
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppColors.deepNavy,
@@ -91,9 +92,9 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              '1-on-1 consultations with verified human astrologers are reserved for members with an active 7-day habit streak or VIP early access.',
-              style: TextStyle(
+            Text(
+              avaraTr('1-on-1 consultations with verified human astrologers are reserved for members with an active 7-day habit streak or VIP early access.'),
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.secondaryText,
                 height: 1.4,
@@ -119,7 +120,7 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('Unlock with Mentor Demo Pass', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(avaraTr('Unlock with Mentor Demo Pass'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -151,19 +152,22 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text('AVARA Astrologers',
-            style: Theme.of(context).textTheme.titleLarge),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _refresh,
-            tooltip: 'Refresh',
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(avaraTr('AVARA Astrologers'),
+                style: Theme.of(context).textTheme.titleLarge),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.refresh_rounded),
+                onPressed: _refresh,
+                tooltip: avaraTr('Refresh'),
+              ),
+            ],
           ),
-        ],
-      ),
       body: FutureBuilder<List<Astrologer>>(
         future: _listFuture,
         builder: (context, snapshot) {
@@ -175,7 +179,7 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
           if (snapshot.hasError) {
             final msg = snapshot.error is AvaraApiException
                 ? (snapshot.error as AvaraApiException).message
-                : 'Could not load astrologers.';
+                : avaraTr('Could not load astrologers.');
             return _ErrorView(message: msg, onRetry: _refresh);
           }
 
@@ -210,18 +214,18 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
                       children: [
                         const Icon(Icons.lock_rounded, color: Color(0xFFD97706), size: 24),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Feature Locked: VIP Consultation',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF92400E)),
+                                avaraTr('Feature Locked: VIP Consultation'),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF92400E)),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Requires an active 7-day habit streak or VIP early access pass.',
-                                style: TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                                avaraTr('Requires an active 7-day habit streak or VIP early access pass.'),
+                                style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
                               ),
                             ],
                           ),
@@ -237,7 +241,7 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
                               ),
                             );
                           },
-                          child: const Text('Unlock', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          child: Text(avaraTr('Unlock'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         ),
                       ],
                     ),
@@ -249,7 +253,7 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
                     onChanged: (v) =>
                         setState(() => _searchQuery = v),
                     decoration: InputDecoration(
-                      hintText: 'Search by name or expertise',
+                      hintText: avaraTr('Search by name or expertise'),
                       prefixIcon: const Icon(Icons.search,
                           color: AppColors.secondaryText),
                       suffixIcon: _searchQuery.isNotEmpty
@@ -296,6 +300,8 @@ class _AstrologersScreenState extends State<AstrologersScreen> {
           );
         },
       ),
+    );
+      },
     );
   }
 }
@@ -427,7 +433,7 @@ class _AstrologerCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Text('Available',
+              Text(avaraTr('Available'),
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
@@ -442,7 +448,7 @@ class _AstrologerCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onChat,
                   icon: Icon(isLocked ? Icons.lock_outline_rounded : Icons.chat_bubble_outline, size: 16),
-                  label: Text(isLocked ? '🔒 Chat' : 'Chat'),
+                  label: Text(isLocked ? '🔒 ${avaraTr("Chat")}' : avaraTr('Chat')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.deepNavy,
                     side: const BorderSide(color: AppColors.border),
@@ -454,7 +460,7 @@ class _AstrologerCard extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onVideo,
                   icon: Icon(isLocked ? Icons.lock_outline_rounded : Icons.videocam_outlined, size: 16),
-                  label: Text(isLocked ? '🔒 Video' : 'Video'),
+                  label: Text(isLocked ? '🔒 ${avaraTr("Video")}' : avaraTr('Video')),
                 ),
               ),
             ],
@@ -512,9 +518,9 @@ class _BookingSheetState extends State<_BookingSheet> {
   Future<void> _confirm() async {
     if (_selectedSlot == null ||
         _topicController.text.trim().length < 3) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content:
-            Text('Please select a time slot and describe your topic.'),
+            Text(avaraTr('Please select a time slot and describe your topic.')),
         behavior: SnackBarBehavior.floating,
       ));
       return;
@@ -537,7 +543,7 @@ class _BookingSheetState extends State<_BookingSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Booking request submitted!'),
+        content: Text(avaraTr('Booking request submitted!')),
         backgroundColor: AppColors.green,
         behavior: SnackBarBehavior.floating,
         shape:
@@ -606,9 +612,9 @@ class _BookingSheetState extends State<_BookingSheet> {
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(12),
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Date',
-                      prefixIcon: Icon(Icons.calendar_today_outlined,
+                    decoration: InputDecoration(
+                      labelText: avaraTr('Date'),
+                      prefixIcon: const Icon(Icons.calendar_today_outlined,
                           color: AppColors.secondaryText),
                     ),
                     child: Text(_formattedDate,
@@ -617,7 +623,7 @@ class _BookingSheetState extends State<_BookingSheet> {
                 ),
                 const SizedBox(height: 16),
                 // Time slots
-                Text('Select a Time',
+                Text(avaraTr('Select a Time'),
                     style: Theme.of(context)
                         .textTheme
                         .labelLarge
@@ -650,10 +656,10 @@ class _BookingSheetState extends State<_BookingSheet> {
                 // Topic
                 TextField(
                   controller: _topicController,
-                  decoration: const InputDecoration(
-                    labelText: 'Consultation Topic',
-                    hintText: 'e.g. Career guidance, relationship clarity',
-                    prefixIcon: Icon(Icons.help_outline,
+                  decoration: InputDecoration(
+                    labelText: avaraTr('Consultation Topic'),
+                    hintText: avaraTr('e.g. Career guidance, relationship clarity'),
+                    prefixIcon: const Icon(Icons.help_outline,
                         color: AppColors.secondaryText),
                   ),
                 ),
@@ -662,9 +668,9 @@ class _BookingSheetState extends State<_BookingSheet> {
                 TextField(
                   controller: _notesController,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Additional Notes (optional)',
-                    prefixIcon: Icon(Icons.notes_outlined,
+                  decoration: InputDecoration(
+                    labelText: avaraTr('Additional Notes (optional)'),
+                    prefixIcon: const Icon(Icons.notes_outlined,
                         color: AppColors.secondaryText),
                   ),
                 ),
@@ -677,7 +683,7 @@ class _BookingSheetState extends State<_BookingSheet> {
                           height: 22,
                           child: CircularProgressIndicator(
                               color: Colors.white, strokeWidth: 2.5))
-                      : const Text('Book Consultation →'),
+                      : Text(avaraTr('Book Consultation →')),
                 ),
                 if (widget.astrologer.isDemo) ...[
                   const SizedBox(height: 12),
@@ -748,7 +754,7 @@ class _EmptyResults extends StatelessWidget {
             Text(
               query.isNotEmpty
                   ? 'No results for "$query"'
-                  : 'No astrologers available',
+                  : avaraTr('No astrologers available'),
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -788,7 +794,7 @@ class _ErrorView extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(avaraTr('Retry')),
             ),
           ],
         ),

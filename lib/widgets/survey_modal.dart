@@ -165,8 +165,10 @@ class _SurveyModalState extends State<SurveyModal> {
                   child: Text(
                     switch (_selectedLanguage) {
                       AppLanguage.telugu => 'దాటవేయి',
+                      AppLanguage.tanglish => 'Tharuvaatha Chuddam',
                       AppLanguage.malayalam => 'ഒഴിവാക്കുക',
-                      _ => 'Skip',
+                      AppLanguage.manglish => 'Ozhivakkoo',
+                      AppLanguage.english => 'Skip',
                     },
                     style: const TextStyle(color: AppColors.secondaryText, fontSize: 12),
                   ),
@@ -229,8 +231,10 @@ class _SurveyModalState extends State<SurveyModal> {
                     child: Text(
                       switch (_selectedLanguage) {
                         AppLanguage.telugu => 'వెనుకకు',
+                        AppLanguage.tanglish => 'Venakki',
                         AppLanguage.malayalam => 'പുറകോട്ട്',
-                        _ => 'Back',
+                        AppLanguage.manglish => 'Pinnottu',
+                        AppLanguage.english => 'Back',
                       },
                       style: const TextStyle(color: AppColors.deepNavy),
                     ),
@@ -256,13 +260,17 @@ class _SurveyModalState extends State<SurveyModal> {
                       _currentStep == 4
                           ? switch (_selectedLanguage) {
                               AppLanguage.telugu => 'నా AVARA ని రూపొందించండి',
+                              AppLanguage.tanglish => 'Naa AVARA ni Siddham Cheyandi',
                               AppLanguage.malayalam => 'എന്റെ അവാര വ്യക്തിഗതമാക്കുക',
-                              _ => 'Personalize My AVARA',
+                              AppLanguage.manglish => 'Ente AVARA Thayyarakkoo',
+                              AppLanguage.english => 'Personalize My AVARA',
                             }
                           : switch (_selectedLanguage) {
                               AppLanguage.telugu => 'కొనసాగించండి',
+                              AppLanguage.tanglish => 'Munduku Vellandi',
                               AppLanguage.malayalam => 'തുടരുക',
-                              _ => 'Continue',
+                              AppLanguage.manglish => 'Thudaruka',
+                              AppLanguage.english => 'Continue',
                             },
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
@@ -342,8 +350,8 @@ class _SurveyModalState extends State<SurveyModal> {
           children: [
             _optionTile(
               icon: Icons.school_rounded,
-              title: 'Youth & Explorer (Under 22)',
-              subtitle: 'Modern energetic visuals • Studies, exams, passion & self-discovery',
+              title: avaraTr('Youth & Explorer (Under 22)'),
+              subtitle: avaraTr('Vibrant energetic graphics, study and career focus'),
               isSelected: _selectedAgeGroup == AgeGroup.youth,
               onTap: () {
                 setState(() {
@@ -356,8 +364,8 @@ class _SurveyModalState extends State<SurveyModal> {
             const SizedBox(height: 10),
             _optionTile(
               icon: Icons.work_outline_rounded,
-              title: 'Achiever & Professional (22 - 45)',
-              subtitle: 'Sleek executive visuals • Career growth, financial mindfulness & balance',
+              title: avaraTr('Achiever & Mindful Professional (22 - 45)'),
+              subtitle: avaraTr('Sleek executive visuals, mindfulness & financial balance'),
               isSelected: _selectedAgeGroup == AgeGroup.adult,
               onTap: () {
                 setState(() {
@@ -370,8 +378,8 @@ class _SurveyModalState extends State<SurveyModal> {
             const SizedBox(height: 10),
             _optionTile(
               icon: Icons.spa_rounded,
-              title: 'Grace & Serenity (45+)',
-              subtitle: 'Warm high-contrast sacred art • Inner peace, daily health & family harmony',
+              title: avaraTr('Grace & Serenity (45+)'),
+              subtitle: avaraTr('Sacred gold lotus, daily peace & health focus'),
               isSelected: _selectedAgeGroup == AgeGroup.senior,
               onTap: () {
                 setState(() {

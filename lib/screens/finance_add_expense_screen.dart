@@ -147,7 +147,7 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Expense added successfully'),
+          content: Text(avaraTr('Expense added successfully')),
           backgroundColor: AppColors.green,
           behavior: SnackBarBehavior.floating,
           shape:
@@ -171,9 +171,9 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unexpected error. Please try again.'),
-          backgroundColor: Color(0xFFD32F2F),
+        SnackBar(
+          content: Text(avaraTr('Unexpected error. Please try again.')),
+          backgroundColor: const Color(0xFFD32F2F),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -188,67 +188,72 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tr = AppLanguageService.instance.tr;
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        final tr = AppLanguageService.instance.tr;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(tr('finance_add_expense_btn'),
-            style: Theme.of(context).textTheme.titleLarge),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: AppColors.deepNavy),
-          onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: tr('btn_back'),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AvaraSurfaceCard(
-                  backgroundColor: AppColors.white,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildAmountField(context),
-                      const SizedBox(height: 16),
-                      _buildCategoryDropdown(context),
-                      const SizedBox(height: 16),
-                      _buildDatePicker(context),
-                      const SizedBox(height: 16),
-                      _buildPaymentMethodDropdown(context),
-                      const SizedBox(height: 16),
-                      _buildDescriptionField(context),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-                SizedBox(
-                  height: AppTheme.buttonHeight,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.5,
-                            ),
-                          )
-                        : Text(tr('btn_save')),
-                  ),
-                ),
-              ],
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: Text(tr('finance_add_expense_btn'),
+                style: Theme.of(context).textTheme.titleLarge),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 20, color: AppColors.deepNavy),
+              onPressed: () => Navigator.of(context).maybePop(),
+              tooltip: tr('btn_back'),
             ),
           ),
-        ),
-      ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AvaraSurfaceCard(
+                      backgroundColor: AppColors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildAmountField(context),
+                          const SizedBox(height: 16),
+                          _buildCategoryDropdown(context),
+                          const SizedBox(height: 16),
+                          _buildDatePicker(context),
+                          const SizedBox(height: 16),
+                          _buildPaymentMethodDropdown(context),
+                          const SizedBox(height: 16),
+                          _buildDescriptionField(context),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      height: AppTheme.buttonHeight,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _submit,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : Text(tr('btn_save')),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -282,9 +287,9 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
   Widget _buildCategoryDropdown(BuildContext context) {
     return DropdownButtonFormField<String>(
       initialValue: _selectedCategory,
-      decoration: const InputDecoration(
-        labelText: 'Category',
-        prefixIcon: Icon(Icons.category_outlined,
+      decoration: InputDecoration(
+        labelText: avaraTr('Category'),
+        prefixIcon: const Icon(Icons.category_outlined,
             color: AppColors.secondaryText),
       ),
       items: kExpenseCategories
@@ -301,9 +306,9 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
       onTap: _pickDate,
       borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
       child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Date',
-          prefixIcon: Icon(Icons.calendar_today_outlined,
+        decoration: InputDecoration(
+          labelText: avaraTr('Date'),
+          prefixIcon: const Icon(Icons.calendar_today_outlined,
               color: AppColors.secondaryText),
         ),
         child: Text(
@@ -317,10 +322,10 @@ class _FinanceAddExpenseScreenState extends State<FinanceAddExpenseScreen> {
   Widget _buildPaymentMethodDropdown(BuildContext context) {
     return DropdownButtonFormField<String>(
       initialValue: _selectedPaymentMethod,
-      decoration: const InputDecoration(
-        labelText: 'Payment Method',
+      decoration: InputDecoration(
+        labelText: avaraTr('Payment Method'),
         prefixIcon:
-            Icon(Icons.payment_outlined, color: AppColors.secondaryText),
+            const Icon(Icons.payment_outlined, color: AppColors.secondaryText),
       ),
       items: kPaymentMethods
           .map((m) => DropdownMenuItem(value: m, child: Text(m)))

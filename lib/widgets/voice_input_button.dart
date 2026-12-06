@@ -268,7 +268,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton>
                     (widget.onSpeechComplete == null &&
                         commandResult.type != VoiceCommandType.dictateText))) {
               _showFloatingStatusOverlay(
-                text: '✅ ${commandResult.feedbackMessage ?? "Command executed!"}',
+                text: '✅ ${commandResult.feedbackMessage ?? avaraTr("Command executed!")}',
                 isListening: false,
                 isSuccess: true,
               );
@@ -288,7 +288,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton>
             );
           } else {
             _showFloatingStatusOverlay(
-              text: 'No words detected. Try again.',
+              text: avaraTr('No words detected. Try again.'),
               isListening: false,
               isSuccess: false,
             );
@@ -305,11 +305,13 @@ class _VoiceInputButtonState extends State<VoiceInputButton>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.mic_off_rounded, color: Colors.orange, size: 24),
-            SizedBox(width: 10),
-            Text('Microphone Access', style: TextStyle(fontSize: 18)),
+            const Icon(Icons.mic_off_rounded, color: Colors.orange, size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(avaraTr('Microphone Access'), style: const TextStyle(fontSize: 18)),
+            ),
           ],
         ),
         content: Column(
@@ -347,7 +349,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton>
               Navigator.of(ctx).pop();
               _showFallbackDictationDialog();
             },
-            child: const Text('Quick Voice Phrases'),
+            child: Text(avaraTr('Quick Voice Phrases')),
           ),
           ElevatedButton(
             onPressed: () {
@@ -358,7 +360,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton>
               backgroundColor: AppColors.blue,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Retry Microphone'),
+            child: Text(avaraTr('Retry Microphone')),
           ),
         ],
       ),

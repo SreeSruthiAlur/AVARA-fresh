@@ -1,3 +1,4 @@
+import 'package:avara_astrology_trial/services/app_language_service.dart';
 import 'package:avara_astrology_trial/services/fact_service.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -99,8 +100,8 @@ class FactPopup extends StatelessWidget {
 
               // Vedic Wisdom Section
               _buildSectionCard(
-                title: 'VEDIC SELF-HELP WISDOM',
-                content: fact.vedicWisdom,
+                title: avaraTr('VEDIC SELF-HELP WISDOM'),
+                content: avaraTr(fact.vedicWisdom),
                 accentColor: const Color(0xFF6C5CE7),
                 icon: Icons.auto_awesome,
               ),
@@ -108,8 +109,8 @@ class FactPopup extends StatelessWidget {
 
               // Modern Science Fact Section
               _buildSectionCard(
-                title: 'MODERN SCIENCE & NEUROLOGY',
-                content: fact.scientificFact,
+                title: avaraTr('MODERN SCIENCE & NEUROLOGY'),
+                content: avaraTr(fact.scientificFact),
                 accentColor: const Color(0xFF00B894),
                 icon: Icons.science_rounded,
               ),
@@ -221,7 +222,7 @@ class FactPopup extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                child: const Text('Got it! Apply to my day', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(avaraTr('Got it! Apply to my day'), style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),

@@ -557,7 +557,7 @@ class _GlobalVoiceAssistantModalState extends State<GlobalVoiceAssistantModal>
                       child: ElevatedButton.icon(
                         onPressed: _startListening,
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('Retry Microphone'),
+                        label: Text(avaraTr('Retry Microphone')),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE65100),
                           foregroundColor: Colors.white,
@@ -594,7 +594,7 @@ class _GlobalVoiceAssistantModalState extends State<GlobalVoiceAssistantModal>
                   ),
                   IconButton(
                     icon: const Icon(Icons.send_rounded, color: AppColors.blue, size: 20),
-                    tooltip: 'Test Command',
+                    tooltip: avaraTr('Test Command'),
                     onPressed: () => _executeCommand(_testCommandController.text),
                   ),
                 ],

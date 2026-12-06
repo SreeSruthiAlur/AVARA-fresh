@@ -1,4 +1,5 @@
 import 'package:avara_astrology_trial/services/age_profile_service.dart';
+import 'package:avara_astrology_trial/services/app_language_service.dart';
 import 'package:avara_astrology_trial/services/fact_service.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
 import 'package:avara_astrology_trial/widgets/creative_graphics.dart';
@@ -386,7 +387,10 @@ class _ExploreTopicsScreenState extends State<ExploreTopicsScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: AgeProfileService.instance,
+      listenable: Listenable.merge([
+        AgeProfileService.instance,
+        AppLanguageService.instance,
+      ]),
       builder: (context, _) {
         final ageGroup = AgeProfileService.instance.ageGroup;
         final bgColor = switch (ageGroup) {
@@ -398,11 +402,11 @@ class _ExploreTopicsScreenState extends State<ExploreTopicsScreen> {
         return Scaffold(
           backgroundColor: bgColor,
           appBar: AppBar(
-            title: const Text('Explore Self-Help Pillars', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(avaraTr('Explore Self-Help Pillars'), style: const TextStyle(fontWeight: FontWeight.bold)),
             actions: [
               IconButton(
                 icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue),
-                tooltip: 'Scientific Facts',
+                tooltip: avaraTr('Scientific Facts'),
                 onPressed: () => FactPopup.show(context),
               ),
             ],
@@ -491,7 +495,7 @@ class _ExploreTopicsScreenState extends State<ExploreTopicsScreen> {
                     crossAxisCount: crossAxisCount,
                     crossAxisSpacing: 14,
                     mainAxisSpacing: 14,
-                    childAspectRatio: 1.05,
+                    childAspectRatio: crossAxisCount <= 2 ? 0.82 : 1.05,
                   ),
                   itemCount: topics.length,
                   itemBuilder: (context, index) {
@@ -579,29 +583,34 @@ class _ExploreTopicsScreenState extends State<ExploreTopicsScreen> {
                     ),
                   ],
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      topic.title,
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.deepNavy,
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        avaraTr(topic.title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.deepNavy,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      topic.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.secondaryText,
-                        height: 1.25,
+                      const SizedBox(height: 3),
+                      Text(
+                        avaraTr(topic.subtitle),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.secondaryText,
+                          height: 1.25,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -630,11 +639,11 @@ class _TopicDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(topic.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(avaraTr(topic.title), style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.science_rounded, color: AppColors.blue),
-            tooltip: 'Scientific Fact',
+            tooltip: avaraTr('Scientific Facts'),
             onPressed: () => FactPopup.show(context, category: topic.id),
           ),
         ],
@@ -667,7 +676,7 @@ class _TopicDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    topic.title,
+                    avaraTr(topic.title),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -693,8 +702,8 @@ class _TopicDetailScreen extends StatelessWidget {
 
             // Ancient Wisdom Card
             _detailCard(
-              title: 'ANCIENT VEDIC WISDOM',
-              content: topic.vedicPrinciple,
+              title: avaraTr('ANCIENT VEDIC WISDOM'),
+              content: avaraTr(topic.vedicPrinciple),
               icon: Icons.auto_awesome,
               accentColor: const Color(0xFF6C5CE7),
             ),
@@ -702,31 +711,31 @@ class _TopicDetailScreen extends StatelessWidget {
 
             // Modern Science Card
             _detailCard(
-              title: 'MODERN PSYCHOLOGY & SCIENCE',
-              content: topic.scientificFact,
+              title: avaraTr('MODERN PSYCHOLOGY & SCIENCE'),
+              content: avaraTr(topic.scientificFact),
               icon: Icons.science_rounded,
               accentColor: const Color(0xFF00B894),
             ),
             const SizedBox(height: 20),
 
             // Actionable Daily Steps
-            const Text(
-              'Daily Self-Help Action Blueprint',
-              style: TextStyle(
+            Text(
+              avaraTr('Daily Self-Help Action Blueprint'),
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppColors.deepNavy,
               ),
             ),
             const SizedBox(height: 12),
-            ...topic.dailySelfHelpActions.map((action) => _actionStepTile(action)),
+            ...topic.dailySelfHelpActions.map((action) => _actionStepTile(avaraTr(action))),
             const SizedBox(height: 24),
 
             // Fact Pop-up Button
             OutlinedButton.icon(
               onPressed: () => FactPopup.show(context, category: topic.id),
               icon: const Icon(Icons.lightbulb_rounded, color: AppColors.blue),
-              label: const Text('Read Verified Scientific Fact on this Pillar'),
+              label: Text(avaraTr('Read Verified Scientific Fact on this Pillar')),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppColors.blue),
                 padding: const EdgeInsets.symmetric(vertical: 14),
