@@ -13,12 +13,14 @@ class BirthProfileManager {
   static const String _kBirthTime = 'avara_birth_time';
   static const String _kBirthPlace = 'avara_birth_place';
   static const String _kChartJson = 'avara_kundali_chart_json';
+  static const String _kAstrologySurveyCompleted = 'avara_astrology_survey_completed';
 
   /// In-memory cache for speed during active session.
   Map<String, dynamic>? _cachedChart;
   String? _cachedDate;
   String? _cachedTime;
   String? _cachedPlace;
+  bool? _surveyCompleted;
 
   Map<String, dynamic>? get cachedChart => _cachedChart;
   String? get cachedDate => _cachedDate;
@@ -29,6 +31,31 @@ class BirthProfileManager {
   bool get hasBirthDetails =>
       (_cachedDate != null && _cachedDate!.isNotEmpty) &&
       (_cachedPlace != null && _cachedPlace!.isNotEmpty);
+
+  /// True if an exact birth time is stored in memory.
+  bool get hasExactTime => _cachedTime != null && _cachedTime!.isNotEmpty;
+
+  /// Whether the user has already completed or skipped the first-time astrology birth survey.
+  Future<bool> isAstrologySurveyCompleted() async {
+    if (hasBirthDetails || _surveyCompleted == true) return true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final done = prefs.getBool(_kAstrologySurveyCompleted) ?? false;
+      _surveyCompleted = done;
+      return done;
+    } catch (_) {
+      return _surveyCompleted ?? false;
+    }
+  }
+
+  /// Marks the first-time astrology birth survey as completed/dismissed.
+  Future<void> markAstrologySurveyCompleted() async {
+    _surveyCompleted = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_kAstrologySurveyCompleted, true);
+    } catch (_) {}
+  }
 
   /// Loads stored birth details and cached chart from local storage or backend.
   Future<Map<String, String>?> loadBirthDetails() async {
@@ -86,6 +113,7 @@ class BirthProfileManager {
     }
 
     if (date != null && date.isNotEmpty && place != null && place.isNotEmpty) {
+      _surveyCompleted = true;
       return {
         'birth_date': date,
         'birth_time': time ?? '',
@@ -105,6 +133,7 @@ class BirthProfileManager {
     _cachedDate = birthDate;
     _cachedTime = birthTime;
     _cachedPlace = birthPlace;
+    _surveyCompleted = true;
     if (chartJson != null) {
       _cachedChart = chartJson;
     }
@@ -114,6 +143,7 @@ class BirthProfileManager {
       await prefs.setString(_kBirthDate, birthDate);
       await prefs.setString(_kBirthTime, birthTime);
       await prefs.setString(_kBirthPlace, birthPlace);
+      await prefs.setBool(_kAstrologySurveyCompleted, true);
 
       if (chartJson != null) {
         try {
@@ -140,6 +170,7 @@ class BirthProfileManager {
     _cachedDate = null;
     _cachedTime = null;
     _cachedPlace = null;
+    _surveyCompleted = null;
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -147,6 +178,7 @@ class BirthProfileManager {
       await prefs.remove(_kBirthTime);
       await prefs.remove(_kBirthPlace);
       await prefs.remove(_kChartJson);
+      await prefs.remove(_kAstrologySurveyCompleted);
     } catch (_) {}
   }
 
