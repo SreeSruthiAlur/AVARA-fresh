@@ -239,6 +239,7 @@ class _MainNavigationScaffoldState extends State<MainNavigationScaffold> {
           AstrologyHubScreen(
             key: ValueKey('astro_$stateKey'),
             apiKey: widget.apiKey,
+            isActive: _currentIndex == 1,
           ),
           FinanceScreen(
             key: ValueKey('finance_$stateKey'),

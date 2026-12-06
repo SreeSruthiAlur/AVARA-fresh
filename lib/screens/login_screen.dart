@@ -431,10 +431,7 @@ class _LoginScreenState extends State<LoginScreen> {
         onTap: () async {
           await AgeProfileService.instance.setAgeGroup(group);
           if (!mounted) return;
-          SurveyModal.show(
-            context,
-            onCompleted: () => _proceedHome('Guest (${group.name})'),
-          );
+          _proceedHome('Guest (${group.name})');
         },
         borderRadius: BorderRadius.circular(14),
         child: Container(

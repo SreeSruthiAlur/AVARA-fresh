@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:avara_astrology_trial/screens/astrology_chat_screen.dart';
 import 'package:avara_astrology_trial/services/app_language_service.dart';
 import 'package:avara_astrology_trial/services/avara_api_client.dart';
+import 'package:avara_astrology_trial/services/birth_profile_manager.dart';
 import 'package:avara_astrology_trial/services/tts_service.dart';
 import 'package:avara_astrology_trial/telugu_kundali.dart';
 import 'package:avara_astrology_trial/theme/app_colors.dart';
@@ -251,6 +252,13 @@ class _BirthProfileScreenState extends State<BirthProfileScreen> {
         '${_selectedDate!.month.toString().padLeft(2, '0')}-'
         '${_selectedDate!.day.toString().padLeft(2, '0')}';
     final birthTime = _formatTime(_selectedTime!); // HH:MM local time
+
+    await BirthProfileManager.instance.saveBirthDetails(
+      birthDate: birthDateIso,
+      birthTime: birthTime,
+      birthPlace: resolvedPlace,
+      chartJson: _kundali,
+    );
 
     try {
       await AvaraApiClient.instance.patch('/profile/me', body: {
