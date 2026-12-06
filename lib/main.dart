@@ -21,10 +21,25 @@ final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
 /// [MainNavigationScaffold] (authenticated) or [LoginScreen] (guest).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: '.env', mergeWith: {});
-  await AppLanguageService.instance.init();
-  await AgeProfileService.instance.loadPreferences();
-  await TtsService.instance.init();
+  try {
+    await dotenv.load(fileName: '.env', mergeWith: {});
+  } catch (e) {
+    debugPrint('dotenv load fallback: $e');
+  }
+  try {
+    await AppLanguageService.instance.init();
+  } catch (e) {
+    debugPrint('AppLanguageService init fallback: $e');
+  }
+  try {
+    await AgeProfileService.instance.loadPreferences();
+  } catch (e) {
+    debugPrint('AgeProfileService init fallback: $e');
+  }
+  // Initialize TTS asynchronously without blocking first frame rendering on mobile.
+  TtsService.instance.init().catchError((Object e) {
+    debugPrint('TtsService init fallback: $e');
+  });
   runApp(const AvaraApp());
 }
 
