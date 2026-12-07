@@ -474,14 +474,14 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.deepNavy,
                 ),
               ),
               Text(
                 tr('astrology_chat_subtitle'),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 11,
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: AppColors.secondaryText,
                 ),
               ),
             ],
@@ -490,12 +490,12 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 20),
+          icon: const Icon(Icons.menu_book_rounded, color: AppColors.deepNavy, size: 20),
           tooltip: avaraTr('Vedic Terms Glossary'),
           onPressed: () => KeywordGlossaryModal.showFullGlossary(context),
         ),
         IconButton(
-          icon: const Icon(Icons.lightbulb_outline_rounded, color: Colors.white, size: 20),
+          icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue, size: 20),
           tooltip: avaraTr('Scientific Facts'),
           onPressed: () => FactPopup.show(context, category: 'astrology'),
         ),
@@ -505,21 +505,21 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
             margin: const EdgeInsets.only(right: 14),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: AppColors.lightBlue,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.translate_rounded, size: 14, color: Colors.white),
+                const Icon(Icons.translate_rounded, size: 14, color: AppColors.blue),
                 const SizedBox(width: 4),
                 Text(
                   currentLang.shortLabel,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.deepNavy,
                   ),
                 ),
               ],
@@ -527,11 +527,11 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
           ),
         ),
       ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
         child: Divider(
           height: 1,
-          color: AppColors.deepNavy.withValues(alpha: 0.5),
+          color: AppColors.border,
         ),
       ),
     );
