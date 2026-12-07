@@ -210,17 +210,17 @@ class _HabitsScreenState extends State<HabitsScreen>
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('New Goal',
+                Text(avaraTr('New Goal'),
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 16),
                 TextField(
                   controller: controller,
                   autofocus: true,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Goal description',
+                  decoration: InputDecoration(
+                    labelText: avaraTr('Goal description'),
                     hintText: 'e.g. Sleep before 11 PM every day',
-                    prefixIcon: Icon(Icons.flag_outlined,
+                    prefixIcon: const Icon(Icons.flag_outlined,
                         color: AppColors.secondaryText),
                   ),
                   onSubmitted: (_) {
@@ -229,8 +229,8 @@ class _HabitsScreenState extends State<HabitsScreen>
                     Navigator.of(sheetCtx).pop();
                     // Inject into local state immediately — no backend round-trip needed.
                     setState(() => _goals.add(text));
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Goal added'),
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(avaraTr('Goal added')),
                       behavior: SnackBarBehavior.floating,
                     ));
                   },
@@ -243,8 +243,8 @@ class _HabitsScreenState extends State<HabitsScreen>
                       final text = controller.text.trim();
                       if (text.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Goal description cannot be empty.'),
+                          SnackBar(
+                            content: Text(avaraTr('Goal description cannot be empty.')),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -253,12 +253,12 @@ class _HabitsScreenState extends State<HabitsScreen>
                       Navigator.of(sheetCtx).pop();
                       // Inject immediately into local UI state + call setState.
                       setState(() => _goals.add(text));
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        content: Text('Goal added'),
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(avaraTr('Goal added')),
                         behavior: SnackBarBehavior.floating,
                       ));
                     },
-                    child: const Text('Save Goal'),
+                    child: Text(avaraTr('Save Goal')),
                   ),
                 ),
               ],
@@ -317,7 +317,7 @@ class _HabitsScreenState extends State<HabitsScreen>
         actions: [
           IconButton(
             icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue),
-            tooltip: 'Samskaras & Neuroplasticity Facts',
+            tooltip: avaraTr('Samskaras & Neuroplasticity Facts'),
             onPressed: () => FactPopup.show(context, category: 'habits'),
           ),
           IconButton(
@@ -372,7 +372,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                   onToggleGoal: _toggleGoalToday,
                 ),
                 // This Week — static placeholder until weekly rollup lands
-                _ComingSoonTab(label: 'Weekly view'),
+                _ComingSoonTab(label: avaraTr('Weekly view')),
                 // Goals tab — functional create/delete list
                 _GoalsTab(
                   goals: _goals,
@@ -393,7 +393,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                 child: OutlinedButton.icon(
                   onPressed: _showAddHabitSheet,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add Simple'),
+                  label: Text(avaraTr('Add Simple')),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.border),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -407,7 +407,7 @@ class _HabitsScreenState extends State<HabitsScreen>
                 child: ElevatedButton.icon(
                   onPressed: _showHabitOptimizerSheet,
                   icon: const Icon(Icons.bolt_rounded, size: 20),
-                  label: const Text('⚡ Transform a Habit', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(avaraTr('⚡ Transform a Habit'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6C5CE7),
                     foregroundColor: Colors.white,
@@ -882,8 +882,8 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
   void _submit() {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Habit name cannot be empty.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(avaraTr('Habit name cannot be empty.')),
         behavior: SnackBarBehavior.floating,
       ));
       return;
@@ -924,7 +924,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('New Habit',
+              Text(avaraTr('New Habit'),
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 16),
               TextField(
@@ -941,10 +941,10 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _frequency,
-                decoration: const InputDecoration(labelText: 'Frequency'),
-                items: const [
-                  DropdownMenuItem(value: 'daily', child: Text('Daily')),
-                  DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
+                decoration: InputDecoration(labelText: avaraTr('Frequency')),
+                items: [
+                  DropdownMenuItem(value: 'daily', child: Text(avaraTr('Daily'))),
+                  DropdownMenuItem(value: 'weekly', child: Text(avaraTr('Weekly'))),
                 ],
                 onChanged: (v) {
                   if (v != null) setState(() => _frequency = v);
@@ -965,7 +965,7 @@ class _AddHabitSheetState extends State<_AddHabitSheet> {
                 height: AppTheme.buttonHeight,
                 child: ElevatedButton(
                   onPressed: _submit,
-                  child: const Text('Save Habit'),
+                  child: Text(avaraTr('Save Habit')),
                 ),
               ),
             ],
@@ -989,10 +989,10 @@ class _EmptyHabits extends StatelessWidget {
         children: [
           const Icon(Icons.track_changes, size: 48, color: AppColors.border),
           const SizedBox(height: 12),
-          Text('No habits yet',
+          Text(avaraTr('No habits yet'),
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          Text('Tap "Add a Habit" to start building consistency.',
+          Text(avaraTr('Add a Habit'),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -1027,12 +1027,12 @@ class _GoalsTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('My Goals',
+            Text(avaraTr('My Goals'),
                 style: Theme.of(context).textTheme.titleLarge),
             TextButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Goal'),
+              label: Text(avaraTr('Add Goal')),
             ),
           ],
         ),
@@ -1045,10 +1045,10 @@ class _GoalsTab extends StatelessWidget {
                 const Icon(Icons.flag_outlined,
                     size: 48, color: AppColors.border),
                 const SizedBox(height: 12),
-                Text('No goals yet',
+                Text(avaraTr('No goals yet'),
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 4),
-                Text('Tap "Add Goal" to set your first intention.',
+                Text(avaraTr('Add Goal'),
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
@@ -1058,7 +1058,7 @@ class _GoalsTab extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onAdd,
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add First Goal'),
+                  label: Text(avaraTr('Add First Goal')),
                 ),
               ],
             ),
@@ -1120,7 +1120,7 @@ class _ComingSoonTab extends StatelessWidget {
           const SizedBox(height: 16),
           Text(label, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 8),
-          Text('Coming soon',
+          Text(avaraTr('Coming soon'),
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -1157,7 +1157,7 @@ class _ErrorView extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(avaraTr('Retry')),
             ),
           ],
         ),

@@ -30,11 +30,17 @@ class _ChatMessage {
   _ChatMessage({
     required this.text,
     required this.sender,
+    this.speechText,
+    this.speechLanguage,
+    this.isDefaultGreeting = false,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
   final String text;
   final _MessageSender sender;
+  final String? speechText;
+  final AppLanguage? speechLanguage;
+  final bool isDefaultGreeting;
   final DateTime timestamp;
 }
 
@@ -117,36 +123,19 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
 
     // Dynamic greeting based on active language and whether chart is available
     final hasChart = preloadedChart != null;
-    final lang = AppLanguageService.instance.currentLanguage;
-    String greeting;
-    if (lang == AppLanguage.telugu) {
-      greeting = hasChart
-          ? 'నమస్కారం 🙏 నేను AVARA, మీ జ్యోతిష ఇంటెలిజెన్స్ ఇంజిన్.\n\n'
-            'మీ జన్మ కుండలి లోడ్ చేయబడింది. గ్రహ స్థానాలు, నక్షత్ర గుణాలు, లేదా దశా కాలాల గురించి అడగండి.'
-          : 'నమస్కారం 🙏 నేను AVARA, మీ వేద జ్యోతిష మార్గదర్శిని. ఈ రోజు మీకు ఏ విధంగా మార్గదర్శనం చేయగలను?';
-    } else if (lang == AppLanguage.tanglish) {
-      greeting = hasChart
-          ? 'Namaskaram 🙏 Nenu AVARA, mee Jyotisha Intelligence engine.\n\n'
-            'Mee Janma Kundali load ayyindi. Graha sthanalu, Nakshatra qualities, or life guidance gurinchi emaina adagandi.'
-          : 'Namaskaram 🙏 Nenu AVARA, mee Vedic Astrology guide ni. Ee roju meeku ela guide cheyali?';
-    } else if (lang == AppLanguage.malayalam) {
-      greeting = hasChart
-          ? 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ ഇന്റലിജൻസ് സഹായി.\n\n'
-            'നിങ്ങളുടെ ജനന ജാതകം ലോഡ് ചെയ്തിരിക്കുന്നു. ഗ്രഹനിലകൾ, നക്ഷത്ര ഫലങ്ങൾ, ദശാ കാലങ്ങൾ എന്നിവയെക്കുറിച്ച് എന്തും ചോദിക്കാം.'
-          : 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ വഴികാട്ടി. ഇന്ന് നിങ്ങൾക്ക് എന്ത് മാർഗ്ഗനിർദ്ദേശമാണ് വേണ്ടത്?';
-    } else if (lang == AppLanguage.manglish) {
-      greeting = hasChart
-          ? 'Namaskaram 🙏 Njan AVARA, ningalude Vedic Jyothisha Intelligence sahayi aanu.\n\n'
-            'Ningalude Janma Jathakam load cheythu. Grahanilakal, Nakshathra phalangal, or Dasha kaalangale patti enthum chodikkam.'
-          : 'Namaskaram 🙏 Njan AVARA, ningalude Vedic Astrology vazhikaatti. Innu ningalkku enthanu ariyendathu?';
-    } else {
-      greeting = hasChart
-          ? 'Namaste 🙏  I am AVARA, your Jyotisha Intelligence engine.\n\n'
-            'Your Janma Kundali has been loaded. Ask me anything — '
-            'planetary positions, Nakshatra qualities, Dasha periods, or life guidance.'
-          : 'Namaste 🙏 I am AVARA, your Vedic Astrology guide. How can I guide you today?';
-    }
-    _messages.add(_ChatMessage(text: greeting, sender: _MessageSender.ai));
+    final initialLang = AppLanguageService.instance.currentLanguage;
+    final initialVoiceLang = TtsService.canonicalVoiceLanguage(initialLang);
+    _messages.add(
+      _ChatMessage(
+        text: _buildGreetingText(initialLang, hasChart),
+        speechText: initialVoiceLang == initialLang
+            ? null
+            : _buildGreetingText(initialVoiceLang, hasChart),
+        speechLanguage: initialVoiceLang,
+        sender: _MessageSender.ai,
+        isDefaultGreeting: true,
+      ),
+    );
 
     // If an initial voice question was provided, automatically submit it
     if (widget.initialQuestion != null &&
@@ -240,50 +229,94 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
       if (_profileLoadFuture != null && _service.chartJson == null) {
         await _profileLoadFuture;
       }
-      // sendMessage() handles pre-loaded chart injection and the full
-      // function-calling loop (geocoding → sweph → model response) internally.
-      var response = await _service.sendMessage(text, preferredMode: prefMode);
+      final activeLang = AppLanguageService.instance.currentLanguage;
+      final preferredMode = LanguageValidator.modeFromAppLanguage(activeLang);
+      // sendMessage() handles pre-loaded chart injection, preferred output language,
+      // and the full geocoding -> chart -> model loop internally.
+      var response = await _service.sendMessage(
+        text,
+        preferredMode: preferredMode,
+      );
       response = AIAstrologyService.sanitizeModelOutput(response);
       if (response.trim().isEmpty) {
         response = _service.buildDeterministicFallbackResponse(
           userPrompt: text,
-          languageMode: prefMode ?? AvaraLanguageMode.tanglish,
+          languageMode: preferredMode,
         );
       }
-
       if (!mounted) return;
+      final voiceLang = _service.lastSpeechMode != null
+          ? _appLanguageFromMode(_service.lastSpeechMode!)
+          : TtsService.canonicalVoiceLanguage(activeLang);
+      final rawSpeech = (_service.lastSpeechText != null &&
+              _service.lastSpeechText!.trim().isNotEmpty)
+          ? _service.lastSpeechText!
+          : response;
+      final speechPayload =
+          rawSpeech.replaceAll('[RENDER_SQUARE_KUNDLI]', '').trim();
       setState(() {
-        _messages.add(_ChatMessage(text: response, sender: _MessageSender.ai));
+        _messages.add(
+          _ChatMessage(
+            text: response,
+            speechText: speechPayload,
+            speechLanguage: voiceLang,
+            sender: _MessageSender.ai,
+          ),
+        );
         _isThinking = false;
       });
-      // Speak AI response out loud for non-typing voice users
-      TtsService.instance.speak(response);
-    } on AIAstrologyException catch (e) {
+      // Speak AI response immediately using unified native voice (Manglish -> Malayalam, Tanglish -> Telugu)
+      TtsService.instance.speak(speechPayload, language: voiceLang);
+    } on AIAstrologyException catch (_) {
       if (!mounted) return;
-      final appLang = AppLanguageService.instance.currentLanguage;
-      final mode = appLang == AppLanguage.tanglish
-          ? AvaraLanguageMode.tanglish
-          : (appLang == AppLanguage.telugu ? AvaraLanguageMode.telugu : AvaraLanguageMode.english);
+      final activeLang = AppLanguageService.instance.currentLanguage;
+      final mode = LanguageValidator.modeFromAppLanguage(activeLang);
       final fallback = _service.buildDeterministicFallbackResponse(
         userPrompt: text,
         languageMode: mode,
       );
+      final voiceLang = _service.lastSpeechMode != null
+          ? _appLanguageFromMode(_service.lastSpeechMode!)
+          : TtsService.canonicalVoiceLanguage(activeLang);
+      final rawSpeech = (_service.lastSpeechText != null &&
+              _service.lastSpeechText!.trim().isNotEmpty)
+          ? _service.lastSpeechText!
+          : fallback;
       setState(() {
-        _messages.add(_ChatMessage(text: fallback, sender: _MessageSender.ai));
+        _messages.add(
+          _ChatMessage(
+            text: fallback,
+            speechText: rawSpeech,
+            speechLanguage: voiceLang,
+            sender: _MessageSender.ai,
+          ),
+        );
         _isThinking = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      final appLang = AppLanguageService.instance.currentLanguage;
-      final mode = appLang == AppLanguage.tanglish
-          ? AvaraLanguageMode.tanglish
-          : (appLang == AppLanguage.telugu ? AvaraLanguageMode.telugu : AvaraLanguageMode.english);
+      final activeLang = AppLanguageService.instance.currentLanguage;
+      final mode = LanguageValidator.modeFromAppLanguage(activeLang);
       final fallback = _service.buildDeterministicFallbackResponse(
         userPrompt: text,
         languageMode: mode,
       );
+      final voiceLang = _service.lastSpeechMode != null
+          ? _appLanguageFromMode(_service.lastSpeechMode!)
+          : TtsService.canonicalVoiceLanguage(activeLang);
+      final rawSpeech = (_service.lastSpeechText != null &&
+              _service.lastSpeechText!.trim().isNotEmpty)
+          ? _service.lastSpeechText!
+          : fallback;
       setState(() {
-        _messages.add(_ChatMessage(text: fallback, sender: _MessageSender.ai));
+        _messages.add(
+          _ChatMessage(
+            text: fallback,
+            speechText: rawSpeech,
+            speechLanguage: voiceLang,
+            sender: _MessageSender.ai,
+          ),
+        );
         _isThinking = false;
       });
     }
@@ -342,18 +375,81 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
   // Build
   // ---------------------------------------------------------------------------
 
+  AppLanguage _appLanguageFromMode(AvaraLanguageMode mode) {
+    return switch (mode) {
+      AvaraLanguageMode.telugu => AppLanguage.telugu,
+      AvaraLanguageMode.tanglish => AppLanguage.telugu,
+      AvaraLanguageMode.malayalam => AppLanguage.malayalam,
+      AvaraLanguageMode.manglish => AppLanguage.malayalam,
+      AvaraLanguageMode.english => AppLanguage.english,
+    };
+  }
+
+  String _buildGreetingText(AppLanguage lang, bool hasChart) {
+    if (lang == AppLanguage.telugu) {
+      return hasChart
+          ? 'నమస్కారం 🙏 నేను AVARA, మీ జ్యోతిష ఇంటెలిజెన్స్ ఇంజిన్.\n\n'
+            'మీ జన్మ కుండలి లోడ్ చేయబడింది. గ్రహ స్థానాలు, నక్షత్ర గుణాలు, లేదా దశా కాలాల గురించి అడగండి.'
+          : 'నమస్కారం 🙏 నేను AVARA, మీ వేద జ్యోతిష మార్గదర్శిని. ఈ రోజు మీకు ఏ విధంగా మార్గదర్శనం చేయగలను?';
+    } else if (lang == AppLanguage.tanglish) {
+      return hasChart
+          ? 'Namaskaram 🙏 Nenu AVARA, mee Veda Jyotisha Margadarshini.\n\n'
+            'Mee Janma Kundali siddhamga undi. Graha sthanalu, Nakshatra gunalu leda Dasha kalala gurinchi emaina adagandi.'
+          : 'Namaskaram 🙏 Nenu AVARA, mee Veda Jyotisha Margadarshini. Ee roju meeku ela sahayam cheyagalanu?';
+    } else if (lang == AppLanguage.malayalam) {
+      return hasChart
+          ? 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ ഇന്റലിജൻസ് സഹായി.\n\n'
+            'നിങ്ങളുടെ ജനന ജാതകം ലോഡ് ചെയ്തിരിക്കുന്നു. ഗ്രഹനിലകൾ, നക്ഷത്ര ഫലങ്ങൾ, ദശാ കാലങ്ങൾ എന്നിവയെക്കുറിച്ച് എന്തും ചോദിക്കാം.'
+          : 'നമസ്കാരം 🙏 ഞാൻ AVARA, നിങ്ങളുടെ വേദ ജ്യോതിഷ വഴികാട്ടി. ഇന്ന് നിങ്ങൾക്ക് എന്ത് മാർഗ്ഗനിർദ്ദേശമാണ് വേണ്ടത്?';
+    } else if (lang == AppLanguage.manglish) {
+      return hasChart
+          ? 'Namaskaram 🙏 Njan AVARA, ningalude Veda Jyothisha Sahayi aanu.\n\n'
+            'Ningalude Janma Jathakam thayyaraanu. Grahanilakal, Nakshathra phalangal, Dasha kaalangale kurichu enthum chodikkam.'
+          : 'Namaskaram 🙏 Njan AVARA, ningalude Veda Jyothisha Vazhikaatti. Innu ningalkku enthanu ariyendathu?';
+    }
+    return hasChart
+        ? 'Namaste 🙏  I am AVARA, your Jyotisha Intelligence engine.\n\n'
+          'Your Janma Kundali has been loaded. Ask me anything — '
+          'planetary positions, Nakshatra qualities, Dasha periods, or life guidance.'
+        : 'Namaste 🙏 I am AVARA, your Vedic Astrology guide. How can I guide you today?';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: _buildAppBar(),
-      body: Column(
-        children: [
-          Expanded(child: _buildMessageList()),
-          if (_errorMessage != null) _buildErrorBanner(),
-          _buildInputRow(),
-        ],
-      ),
+    return ListenableBuilder(
+      listenable: AppLanguageService.instance,
+      builder: (context, _) {
+        final lang = AppLanguageService.instance.currentLanguage;
+        if (_messages.isNotEmpty && _messages.first.isDefaultGreeting) {
+          final hasChart = _service.chartJson != null ||
+              widget.chartJson != null ||
+              BirthProfileManager.instance.cachedChart != null;
+          final updated = _buildGreetingText(lang, hasChart);
+          if (_messages.first.text != updated) {
+            final voiceLang = TtsService.canonicalVoiceLanguage(lang);
+            _messages[0] = _ChatMessage(
+              text: updated,
+              speechText: voiceLang == lang
+                  ? null
+                  : _buildGreetingText(voiceLang, hasChart),
+              speechLanguage: voiceLang,
+              sender: _MessageSender.ai,
+              isDefaultGreeting: true,
+            );
+          }
+        }
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: _buildAppBar(),
+          body: Column(
+            children: [
+              Expanded(child: _buildMessageList()),
+              if (_errorMessage != null) _buildErrorBanner(),
+              _buildInputRow(),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -395,12 +491,12 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
       actions: [
         IconButton(
           icon: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 20),
-          tooltip: 'Vedic Terms Glossary',
+          tooltip: avaraTr('Vedic Terms Glossary'),
           onPressed: () => KeywordGlossaryModal.showFullGlossary(context),
         ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline_rounded, color: Colors.white, size: 20),
-          tooltip: 'Scientific Facts',
+          tooltip: avaraTr('Scientific Facts'),
           onPressed: () => FactPopup.show(context, category: 'astrology'),
         ),
         GestureDetector(
@@ -481,6 +577,14 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
             ? 'Mee chart sambhandhinchina vivaraalu load avthunnayi. Please wait or re-enter your question.'
             : 'I am here to guide and support your personal growth. Please ask your question.');
 
+    final ttsTarget = (message.speechText ?? cleanText)
+        .replaceAll('[RENDER_SQUARE_KUNDLI]', '')
+        .trim();
+    final ttsLang = message.speechLanguage ??
+        TtsService.canonicalVoiceLanguage(
+          AppLanguageService.instance.currentLanguage,
+        );
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -545,7 +649,7 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
                     Padding(
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Text(
-                        'AVARA Jyotisha',
+                        avaraTr('AVARA Jyotisha'),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -663,9 +767,12 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
                           animation: TtsService.instance,
                           builder: (context, _) {
                             final isSpeakingThis = TtsService.instance.isSpeaking &&
-                                TtsService.instance.currentlySpeakingText == cleanText;
+                                TtsService.instance.currentlySpeakingText == ttsTarget;
                             return InkWell(
-                              onTap: () => TtsService.instance.toggleSpeak(cleanText),
+                              onTap: () => TtsService.instance.toggleSpeak(
+                                ttsTarget,
+                                language: ttsLang,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -691,7 +798,9 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      isSpeakingThis ? 'Stop' : 'Listen (విను)',
+                                      isSpeakingThis
+                                          ? avaraTr('Stop')
+                                          : avaraTr('Listen'),
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -757,9 +866,9 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Everyday Guidance Questions:',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText),
+          Text(
+            avaraTr('Everyday Guidance Questions:'),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -799,16 +908,17 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
             children: [
               const Icon(Icons.info_outline_rounded, size: 14, color: Color(0xFF6C5CE7)),
               const SizedBox(width: 4),
-              const Text(
-                'Tap any keyword to see what it means (Glossary):',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF6C5CE7)),
+              Expanded(
+                child: Text(
+                  avaraTr('Tap any keyword to see what it means (Glossary):'),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF6C5CE7)),
+                ),
               ),
-              const Spacer(),
               GestureDetector(
                 onTap: () => KeywordGlossaryModal.showFullGlossary(context),
-                child: const Text(
-                  'View All',
-                  style: TextStyle(fontSize: 11, color: AppColors.blue, decoration: TextDecoration.underline),
+                child: Text(
+                  avaraTr('View All'),
+                  style: const TextStyle(fontSize: 11, color: AppColors.blue, decoration: TextDecoration.underline),
                 ),
               ),
             ],

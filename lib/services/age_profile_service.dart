@@ -80,60 +80,61 @@ class AgeProfileService extends ChangeNotifier {
   AgeThemeConfig get activeTheme => getThemeForGroup(_ageGroup);
 
   static AgeThemeConfig getThemeForGroup(AgeGroup group) {
+    final l = AppLanguageService.instance.trPhrase;
     switch (group) {
       case AgeGroup.youth:
-        return const AgeThemeConfig(
+        return AgeThemeConfig(
           group: AgeGroup.youth,
-          displayName: 'Youth & Explorer (Under 22)',
-          tagline: 'Dynamic, inspiring, study focus & self-discovery',
-          primaryAccent: Color(0xFF6C5CE7), // Electric Iris
-          secondaryAccent: Color(0xFF00CEC9), // Radiant Mint
-          cardBackground: Color(0xFFFAF8FF),
-          badgeColor: Color(0xFFFF7675),
+          displayName: l('Youth & Explorer (Under 22)'),
+          tagline: l('Dynamic, inspiring, study focus & self-discovery'),
+          primaryAccent: const Color(0xFF6C5CE7), // Electric Iris
+          secondaryAccent: const Color(0xFF00CEC9), // Radiant Mint
+          cardBackground: const Color(0xFFFAF8FF),
+          badgeColor: const Color(0xFFFF7675),
           iconData: Icons.bolt_rounded,
           textScaleFactor: 1.0,
-          graphicStyleDescription: 'Constellation particle waves & XP energy rings',
-          bannerGradient: [Color(0xFF2E0854), Color(0xFF4834D4), Color(0xFF00CEC9)],
-          momentTitle: '⚡ Boost Your Study Momentum',
-          momentSubtitle: 'Mercury favors sharp intellect and fast retention today. Power through your high-priority study block!',
-          greetingBadge: '🎒 Student & Early Explorer',
-          defaultHabitGoal: '25-minute Pomodoro study block without phone',
+          graphicStyleDescription: l('Constellation particle waves & XP energy rings'),
+          bannerGradient: const [Color(0xFF2E0854), Color(0xFF4834D4), Color(0xFF00CEC9)],
+          momentTitle: l('⚡ Boost Your Study Momentum'),
+          momentSubtitle: l('Mercury favors sharp intellect and fast retention today. Power through your high-priority study block!'),
+          greetingBadge: l('Youth & Explorer (Under 22)'),
+          defaultHabitGoal: l('25-Min Deep Focus Sprint'),
         );
       case AgeGroup.adult:
-        return const AgeThemeConfig(
+        return AgeThemeConfig(
           group: AgeGroup.adult,
-          displayName: 'Achiever & Mindful Professional (22 - 45)',
-          tagline: 'Sleek, executive clarity, financial mindfulness & balance',
-          primaryAccent: Color(0xFF1E3A8A), // Deep Navy
-          secondaryAccent: Color(0xFF0D9488), // Ocean Teal
-          cardBackground: Color(0xFFF8FAFC),
-          badgeColor: Color(0xFF3B82F6),
+          displayName: l('Achiever & Mindful Professional (22 - 45)'),
+          tagline: l('Sleek, executive clarity, financial mindfulness & balance'),
+          primaryAccent: const Color(0xFF1E3A8A), // Deep Navy
+          secondaryAccent: const Color(0xFF0D9488), // Ocean Teal
+          cardBackground: const Color(0xFFF8FAFC),
+          badgeColor: const Color(0xFF3B82F6),
           iconData: Icons.self_improvement_rounded,
           textScaleFactor: 1.05,
-          graphicStyleDescription: 'Minimalist geometric mandalas & circadian sine curves',
-          bannerGradient: [Color(0xFF0F172A), Color(0xFF1E3A8A), Color(0xFF0D9488)],
-          momentTitle: '✦ Executive Clarity & Balance',
-          momentSubtitle: 'Align strategic decisions with calm circadian focus. Decompress early to protect sleep quality.',
-          greetingBadge: '💼 Achiever & Professional',
-          defaultHabitGoal: 'Morning high-leverage priority execution before email',
+          graphicStyleDescription: l('Minimalist geometric mandalas & circadian sine curves'),
+          bannerGradient: const [Color(0xFF0F172A), Color(0xFF1E3A8A), Color(0xFF0D9488)],
+          momentTitle: l('✦ Executive Clarity & Balance'),
+          momentSubtitle: l('Align strategic decisions with calm circadian focus. Decompress early to protect sleep quality.'),
+          greetingBadge: l('Achiever & Mindful Professional (22 - 45)'),
+          defaultHabitGoal: l('Morning high-leverage priority execution before email'),
         );
       case AgeGroup.senior:
-        return const AgeThemeConfig(
+        return AgeThemeConfig(
           group: AgeGroup.senior,
-          displayName: 'Grace & Serenity (45+)',
-          tagline: 'Calming, sacred saffron & sandalwood, peace & daily health',
-          primaryAccent: Color(0xFFB45309), // Warm Temple Amber / Saffron
-          secondaryAccent: Color(0xFF047857), // Deep Sage
-          cardBackground: Color(0xFFFFFDF5),
-          badgeColor: Color(0xFFD97706),
+          displayName: l('Grace & Serenity (45+)'),
+          tagline: l('Calming, sacred saffron & sandalwood, peace & daily health'),
+          primaryAccent: const Color(0xFFB45309), // Warm Temple Amber / Saffron
+          secondaryAccent: const Color(0xFF047857), // Deep Sage
+          cardBackground: const Color(0xFFFFFDF5),
+          badgeColor: const Color(0xFFD97706),
           iconData: Icons.spa_rounded,
           textScaleFactor: 1.15,
-          graphicStyleDescription: 'Sacred blooming lotus & traditional high-contrast geometry',
-          bannerGradient: [Color(0xFF78350F), Color(0xFFB45309), Color(0xFFD97706)],
-          momentTitle: '🙏 Sacred Peace & Daily Vitality',
-          momentSubtitle: 'Begin with gentle breathwork and warm hydration. May tranquility and contentment guide your day.',
-          greetingBadge: '🌸 Grace & Serenity (45+)',
-          defaultHabitGoal: 'Brahma Muhurtha gentle morning walk & pranayama',
+          graphicStyleDescription: l('Sacred blooming lotus & traditional high-contrast geometry'),
+          bannerGradient: const [Color(0xFF78350F), Color(0xFFB45309), Color(0xFFD97706)],
+          momentTitle: l('🙏 Sacred Peace & Daily Vitality'),
+          momentSubtitle: l('Begin with gentle breathwork and warm hydration. May tranquility and contentment guide your day.'),
+          greetingBadge: l('Grace & Serenity (45+)'),
+          defaultHabitGoal: l('Brahma Muhurtha gentle morning walk & pranayama'),
         );
     }
   }
@@ -280,9 +281,11 @@ class AgeProfileService extends ChangeNotifier {
 
   /// Tailored Survey Step 1 (Main Focus) options based on age.
   List<SurveyOptionItem> getSurveyFocusOptions(AgeGroup group) {
+    final l = AppLanguageService.instance.trPhrase;
+    List<SurveyOptionItem> raw;
     switch (group) {
       case AgeGroup.youth:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Academic Excellence & Exam Focus',
             subtitle: 'Top grades, sharp retention & calm composure during tests',
@@ -304,9 +307,8 @@ class AgeProfileService extends ChangeNotifier {
             icon: Icons.directions_run_rounded,
           ),
         ];
-
       case AgeGroup.adult:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Career Elevation & Leadership',
             subtitle: 'Strategic promotions, high impact work, and entrepreneurial growth',
@@ -328,9 +330,8 @@ class AgeProfileService extends ChangeNotifier {
             icon: Icons.self_improvement_rounded,
           ),
         ];
-
       case AgeGroup.senior:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Deep Inner Peace & Spiritual Sadhana',
             subtitle: 'Meditation, daily chanting, and serene mental stillness',
@@ -353,13 +354,22 @@ class AgeProfileService extends ChangeNotifier {
           ),
         ];
     }
+    return raw
+        .map((e) => SurveyOptionItem(
+              title: l(e.title),
+              subtitle: l(e.subtitle),
+              icon: e.icon,
+            ))
+        .toList();
   }
 
   /// Tailored Survey Step 2 (Daily Challenge) options based on age.
   List<SurveyOptionItem> getSurveyChallengeOptions(AgeGroup group) {
+    final l = AppLanguageService.instance.trPhrase;
+    List<SurveyOptionItem> raw;
     switch (group) {
       case AgeGroup.youth:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Phone Scrolling & Reel Addiction',
             subtitle: 'Losing hours on shorts/social apps instead of study or rest',
@@ -376,9 +386,8 @@ class AgeProfileService extends ChangeNotifier {
             icon: Icons.bedtime_rounded,
           ),
         ];
-
       case AgeGroup.adult:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Workplace Stress & Mental Exhaustion',
             subtitle: 'Racing thoughts about deadlines, targets, and endless meetings',
@@ -395,9 +404,8 @@ class AgeProfileService extends ChangeNotifier {
             icon: Icons.timer_off_rounded,
           ),
         ];
-
       case AgeGroup.senior:
-        return const [
+        raw = const [
           SurveyOptionItem(
             title: 'Interrupted Sleep & Early Morning Fatigue',
             subtitle: 'Waking up frequently at night and feeling tired by afternoon',
@@ -415,6 +423,13 @@ class AgeProfileService extends ChangeNotifier {
           ),
         ];
     }
+    return raw
+        .map((e) => SurveyOptionItem(
+              title: l(e.title),
+              subtitle: l(e.subtitle),
+              icon: e.icon,
+            ))
+        .toList();
   }
 
   /// Tailored AI System Prompt demographic coaching guideline.

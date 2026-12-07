@@ -116,7 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded,
               size: 20, color: AppColors.deepNavy),
           onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
+          tooltip: avaraTr('Back'),
         ),
         actions: [
           Padding(
@@ -187,7 +187,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Begin Your Journey',
+        Text(avaraTr('Begin Your Journey'),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.deepNavy,
@@ -215,11 +215,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             keyboardType: TextInputType.name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Full Name',
+            decoration: InputDecoration(
+              labelText: avaraTr('Full Name'),
               hintText: 'Sruthi',
               prefixIcon:
-                  Icon(Icons.person_outline, color: AppColors.secondaryText),
+                  const Icon(Icons.person_outline, color: AppColors.secondaryText),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Name is required';
@@ -234,11 +234,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             keyboardType: TextInputType.text,
             textInputAction: TextInputAction.next,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Username',
+            decoration: InputDecoration(
+              labelText: avaraTr('Username'),
               hintText: 'sruthi_avara',
               prefixIcon:
-                  Icon(Icons.alternate_email, color: AppColors.secondaryText),
+                  const Icon(Icons.alternate_email, color: AppColors.secondaryText),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Username is required';
@@ -253,11 +253,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Email',
+            decoration: InputDecoration(
+              labelText: avaraTr('Email'),
               hintText: 'you@example.com',
               prefixIcon:
-                  Icon(Icons.email_outlined, color: AppColors.secondaryText),
+                  const Icon(Icons.email_outlined, color: AppColors.secondaryText),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Email is required';
@@ -272,8 +272,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             obscureText: _obscurePassword,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: 'Password',
-              hintText: 'At least 8 characters',
+              labelText: avaraTr('Password'),
+              hintText: avaraTr('At least 8 characters'),
               prefixIcon: const Icon(Icons.lock_outline,
                   color: AppColors.secondaryText),
               suffixIcon: IconButton(
@@ -285,7 +285,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 onPressed: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
-                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                tooltip: avaraTr(_obscurePassword ? 'Show password' : 'Hide password'),
               ),
             ),
             validator: (v) {
@@ -302,8 +302,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(
-              labelText: 'Confirm Password',
-              hintText: 'Re-enter your password',
+              labelText: avaraTr('Confirm Password'),
+              hintText: avaraTr('Re-enter your password'),
               prefixIcon: const Icon(Icons.lock_outline,
                   color: AppColors.secondaryText),
               suffixIcon: IconButton(
@@ -316,7 +316,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onPressed: () =>
                     setState(() => _obscureConfirm = !_obscureConfirm),
                 tooltip:
-                    _obscureConfirm ? 'Show password' : 'Hide password',
+                    avaraTr(_obscureConfirm ? 'Show password' : 'Hide password'),
               ),
             ),
             validator: (v) {
@@ -344,7 +344,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   strokeWidth: 2.5,
                 ),
               )
-            : const Text('Sign Up'),
+            : Text(avaraTr('Sign Up')),
       ),
     );
   }

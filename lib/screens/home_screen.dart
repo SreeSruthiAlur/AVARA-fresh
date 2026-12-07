@@ -288,37 +288,37 @@ class _HomeScreenState extends State<HomeScreen> {
     final lang = AppLanguageService.instance.currentLanguage;
     final conn1 = switch (lang) {
       AppLanguage.telugu => '⚡ ఖగోళ హోరా ➔ రోజువారీ క్వెస్ట్ శక్తి ⚡',
-      AppLanguage.tanglish => '⚡ Cosmic Hora Feeds Daily Quest Energy ⚡',
+      AppLanguage.tanglish => '⚡ Graha Hora ➔ Rojuwari Sadhana Shakti ⚡',
       AppLanguage.malayalam => '⚡ ജ്യോതിഷ ഹോര ➔ ദൈനംദിന ക്വസ്റ്റ് ഊർജ്ജം ⚡',
-      AppLanguage.manglish => '⚡ Jyothisha Hora ➔ Daily Quest Oorjjam ⚡',
+      AppLanguage.manglish => '⚡ Jyothisha Hora ➔ Divasari Sadhana Oorjjam ⚡',
       AppLanguage.english => '⚡ Cosmic Hora Feeds Daily Energy & Quests ⚡',
     };
     final conn2 = switch (lang) {
       AppLanguage.telugu => '🎯 సాధించిన క్వెస్టులు ➔ 5 స్తంభాల సమతుల్యత 🎯',
-      AppLanguage.tanglish => '🎯 Quests Discipline ➔ 5-Pillar Equilibrium 🎯',
+      AppLanguage.tanglish => '🎯 Sadhinchina Alavatlu ➔ 5 Sthambhala Samatulya 🎯',
       AppLanguage.malayalam => '🎯 ക്വസ്റ്റ് അച്ചടക്കം ➔ 5 തൂണുകളുടെ സന്തുലിതാവസ്ഥ 🎯',
-      AppLanguage.manglish => '🎯 Quest Discipline ➔ 5 Pillars Equilibrium 🎯',
+      AppLanguage.manglish => '🎯 Sadhicha Sheelangal ➔ 5 Thoonu Santhulanam 🎯',
       AppLanguage.english => '🎯 Gamified Quests Fuel 5-Pillar Equilibrium 🎯',
     };
     final conn3 = switch (lang) {
       AppLanguage.telugu => '🔗 5 స్తంభాల అఖండ జీవన ప్రవాహం & సమన్వయం 🔗',
-      AppLanguage.tanglish => '🔗 5-Pillar Interconnected Life Flow 🔗',
+      AppLanguage.tanglish => '🔗 5 Sthambhala Akhanda Jeevita Pravaham 🔗',
       AppLanguage.malayalam => '🔗 5 തൂണുകളുടെ അഖണ്ഡ ജീവന പ്രവാഹം 🔗',
-      AppLanguage.manglish => '🔗 5 Pillars Interconnected Jeevana Pravaham 🔗',
+      AppLanguage.manglish => '🔗 5 Thoonukalude Akhanda Jeevitha Pravaham 🔗',
       AppLanguage.english => '🔗 5-Pillar Connected Life Flow & Synergy 🔗',
     };
     final conn4 = switch (lang) {
       AppLanguage.telugu => '📈 నిరంతర దైనందిన జీవన ప్రవాహం 📈',
-      AppLanguage.tanglish => '📈 Daily Continuous Life Stream 📈',
+      AppLanguage.tanglish => '📈 Niranthara Dainandina Jeevita Pravaham 📈',
       AppLanguage.malayalam => '📈 തുടർച്ചയായ ദൈനംദിന ജീവിത പ്രവാഹം 📈',
-      AppLanguage.manglish => '📈 Thudarchayaaya Daily Jeevitha Stream 📈',
+      AppLanguage.manglish => '📈 Thudarchayaaya Divasari Jeevitha Pravaham 📈',
       AppLanguage.english => '📈 Continuous Chronological Life Stream 📈',
     };
     final conn5 = switch (lang) {
       AppLanguage.telugu => '📊 సమగ్ర విశ్లేషణలు & దైనందిన నివేదికలు 📊',
-      AppLanguage.tanglish => '📊 Holistic Insights & Daily Reports 📊',
+      AppLanguage.tanglish => '📊 Samagra Vishleshanalu & Rojuwari Vivaralu 📊',
       AppLanguage.malayalam => '📊 സമഗ്ര ഉൾക്കാഴ്ചകളും ദൈനംദിന റിപ്പോർട്ടുകളും 📊',
-      AppLanguage.manglish => '📊 Holistic Insights & Daily Reports 📊',
+      AppLanguage.manglish => '📊 Samagra Ulkazhchakalum Divasari Reportukalum 📊',
       AppLanguage.english => '📊 Synergy Insights & Multi-Graphic Analytics 📊',
     };
 
@@ -371,44 +371,44 @@ class _HomeScreenState extends State<HomeScreen> {
     final lang = AppLanguageService.instance.currentLanguage;
     final conn1 = switch (lang) {
       AppLanguage.telugu => '⚡ ఎగ్జిక్యూటివ్ సామర్థ్యం ➔ సర్కాడియన్ జీవ లయ ⚡',
-      AppLanguage.tanglish => '⚡ Executive Performance ➔ Circadian Rhythm ⚡',
+      AppLanguage.tanglish => '⚡ Pani Samardhyam ➔ Dinacharya Jeeva Laya ⚡',
       AppLanguage.malayalam => '⚡ ഉന്നത പ്രകടനം ➔ സർക്കാഡിയൻ ജൈവ താളം ⚡',
-      AppLanguage.manglish => '⚡ High Performance ➔ Circadian Bio-Rhythm ⚡',
+      AppLanguage.manglish => '⚡ Mikacha Prakadanam ➔ Dinacharya Jaiva Thalam ⚡',
       AppLanguage.english => '⚡ High Performance ➔ Circadian Bio-Rhythm ⚡',
     };
     final conn2 = switch (lang) {
       AppLanguage.telugu => '💼 అత్యున్నత ఏకాగ్రతా సమయం ➔ వివేక నిర్ణయాలు 💼',
-      AppLanguage.tanglish => '💼 Peak Energy Hours ➔ Clear Decision Making 💼',
+      AppLanguage.tanglish => '💼 Athyutthama Ekagrata Vela ➔ Viveka Nirnayalu 💼',
       AppLanguage.malayalam => '💼 ഊർജ്ജസ്വല നിമിഷങ്ങൾ ➔ വിവേകപൂർണ്ണമായ തീരുമാനങ്ങൾ 💼',
-      AppLanguage.manglish => '💼 Peak Hours ➔ Clear Decisions 💼',
+      AppLanguage.manglish => '💼 Oorjaswala Nimishangal ➔ Viveka Theerumanangal 💼',
       AppLanguage.english => '💼 Peak Cognitive Hours Drive Mindful Decisions 💼',
     };
     final conn3 = switch (lang) {
       AppLanguage.telugu => '⚖️ వివేక నిర్ణయాలు ➔ జీవన సమతుల్యత ⚖️',
-      AppLanguage.tanglish => '⚖️ Mindful Choices ➔ Life Radar Balance ⚖️',
+      AppLanguage.tanglish => '⚖️ Viveka Nirnayalu ➔ Jeevita Samatulya ⚖️',
       AppLanguage.malayalam => '⚖️ വിവേകപരമായ തീരുമാനങ്ങൾ ➔ ജീവിത സന്തുലിതാവസ്ഥ ⚖️',
-      AppLanguage.manglish => '⚖️ Mindful Choices ➔ Life Balance ⚖️',
+      AppLanguage.manglish => '⚖️ Vivekathode Theerumanam ➔ Jeevitha Santhulanam ⚖️',
       AppLanguage.english => '⚖️ Mindful Choices Balance Life Radar ⚖️',
     };
     final conn4 = switch (lang) {
       AppLanguage.telugu => '🔗 5 స్తంభాల అనుసంధానం: క్రమశిక్షణ సంపదను కాపాడుతుంది 🔗',
-      AppLanguage.tanglish => '🔗 5-Pillars Connected: Habits Protect Wealth 🔗',
+      AppLanguage.tanglish => '🔗 5 Sthambhala Bandham: Alavatlu Sampadanu Kaapadathayi 🔗',
       AppLanguage.malayalam => '🔗 5 സ്തംഭ ശൃംഖല: അച്ചടക്കം സമ്പത്ത് സംരക്ഷിക്കുന്നു 🔗',
-      AppLanguage.manglish => '🔗 5 Pillars Connected: Discipline Protects Wealth 🔗',
+      AppLanguage.manglish => '🔗 5 Sthambha Shringala: Achadakkam Sambathu Samrakshikkunnu 🔗',
       AppLanguage.english => '🔗 5-Pillar Ecosystem: Discipline Protects Wealth 🔗',
     };
     final conn5 = switch (lang) {
       AppLanguage.telugu => '📈 అనుసంధాన ఎగ్జిక్యూటివ్ జీవన ప్రవాహం 📈',
-      AppLanguage.tanglish => '📈 Integrated Executive Life Stream 📈',
+      AppLanguage.tanglish => '📈 Anusandhana Dainandina Jeevita Pravaham 📈',
       AppLanguage.malayalam => '📈 സമഗ്ര എക്സിക്യൂട്ടീവ് ജീവിത പ്രവാഹം 📈',
-      AppLanguage.manglish => '📈 Integrated Executive Life Stream 📈',
+      AppLanguage.manglish => '📈 Samagra Divasari Jeevitha Pravaham 📈',
       AppLanguage.english => '📈 Integrated Executive Life Stream 📈',
     };
     final conn6 = switch (lang) {
       AppLanguage.telugu => '📊 ఆరోగ్యం, సంపద, అలవాట్ల సమగ్ర నివేదికలు 📊',
-      AppLanguage.tanglish => '📊 Health, Wealth & Habit Reports 📊',
+      AppLanguage.tanglish => '📊 Aarogyam, Sampada & Alavatla Samagra Vivaralu 📊',
       AppLanguage.malayalam => '📊 ആരോഗ്യം, സമ്പത്ത്, ശീലം സമഗ്ര റിപ്പോർട്ടുകൾ 📊',
-      AppLanguage.manglish => '📊 Health, Wealth & Habit Reports 📊',
+      AppLanguage.manglish => '📊 Aarogyam, Sambathu, Sheelam Samagra Reportukal 📊',
       AppLanguage.english => '📊 Multi-Metric Health, Wealth & Habit Reports 📊',
     };
 
@@ -460,44 +460,44 @@ class _HomeScreenState extends State<HomeScreen> {
     final lang = AppLanguageService.instance.currentLanguage;
     final conn1 = switch (lang) {
       AppLanguage.telugu => '📿 ఉదయపు శ్లోకాలు ➔ 108 వేద జపమాల సాధన 📿',
-      AppLanguage.tanglish => '📿 Morning Slokas Flow into 108 Japa Mala 📿',
+      AppLanguage.tanglish => '📿 Udayapu Slokalu ➔ 108 Veda Japamala Sadhana 📿',
       AppLanguage.malayalam => '📿 പ്രഭാത ശ്ലോകങ്ങൾ ➔ 108 ജപമാല സാധന 📿',
-      AppLanguage.manglish => '📿 Morning Slokas ➔ 108 Japa Mala Sadhana 📿',
+      AppLanguage.manglish => '📿 Prabhatha Slokangal ➔ 108 Japamala Sadhana 📿',
       AppLanguage.english => '📿 Morning Slokas Flow into 108 Japa Chanting 📿',
     };
     final conn2 = switch (lang) {
       AppLanguage.telugu => '🌿 జప కంపనాలు ➔ ఆయుర్వేద త్రిదోష సమతుల్యత 🌿',
-      AppLanguage.tanglish => '🌿 Sacred Japa Vibrations Balance Tridoshas 🌿',
+      AppLanguage.tanglish => '🌿 Japa Kampanalu ➔ Ayurveda Tridosha Samatulya 🌿',
       AppLanguage.malayalam => '🌿 ജപ പ്രകമ്പനങ്ങൾ ➔ ആയുർവേദ ത്രിദോഷ സന്തുലനം 🌿',
-      AppLanguage.manglish => '🌿 Japa Vibrations Balance Ayurvedic Doshas 🌿',
+      AppLanguage.manglish => '🌿 Japa Tharangangal ➔ Ayurveda Tridosha Santhulanam 🌿',
       AppLanguage.english => '🌿 Sacred Japa Vibrations Balance Ayurvedic Doshas 🌿',
     };
     final conn3 = switch (lang) {
       AppLanguage.telugu => '🔗 5 స్తంభాల పవిత్ర జీవన సమన్వయ మండలం 🔗',
-      AppLanguage.tanglish => '🔗 Sacred 5-Pillar Mandala of Harmony 🔗',
+      AppLanguage.tanglish => '🔗 5 Sthambhala Pavithra Jeevita Samanvaya Mandalam 🔗',
       AppLanguage.malayalam => '🔗 5 സ്തംഭ പവിത്ര ജീവിത സമന്വയ മണ്ഡലം 🔗',
-      AppLanguage.manglish => '🔗 Sacred 5 Pillars Mandala of Harmony 🔗',
+      AppLanguage.manglish => '🔗 5 Sthambha Pavithra Jeevitha Samanvaya Mandalam 🔗',
       AppLanguage.english => '🔗 Sacred 5-Pillar Mandala of Life Harmony 🔗',
     };
     final conn4 = switch (lang) {
       AppLanguage.telugu => '🌸 సమగ్ర దైనందిన వేద జీవన ప్రవాహం 🌸',
-      AppLanguage.tanglish => '🌸 Daily Vedic Routine Stream 🌸',
+      AppLanguage.tanglish => '🌸 Samagra Dainandina Veda Jeevita Pravaham 🌸',
       AppLanguage.malayalam => '🌸 സമഗ്ര ദൈനംദിന വേദ ജീവിത പ്രവാഹം 🌸',
-      AppLanguage.manglish => '🌸 Daily Vedic Routine Stream 🌸',
+      AppLanguage.manglish => '🌸 Samagra Divasari Veda Jeevitha Pravaham 🌸',
       AppLanguage.english => '🌸 Integrated Daily Vedic Routine Stream 🌸',
     };
     final conn5 = switch (lang) {
       AppLanguage.telugu => '✨ ప్రశాంత మనస్సు ➔ ఆత్మ సమతుల్యత ✨',
-      AppLanguage.tanglish => '✨ Peaceful Mind ➔ Soul Equilibrium ✨',
+      AppLanguage.tanglish => '✨ Prashantha Manassu ➔ Athma Samatulya ✨',
       AppLanguage.malayalam => '✨ പ്രശാന്ത മനസ്സ് ➔ ആത്മീയ സന്തുലിതാവസ്ഥ ✨',
-      AppLanguage.manglish => '✨ Peaceful Mind ➔ Soul Equilibrium ✨',
+      AppLanguage.manglish => '✨ Prashantha Manassu ➔ Athmeeya Santhulanam ✨',
       AppLanguage.english => '✨ Peaceful Mind Shapes Soul Equilibrium ✨',
     };
     final conn6 = switch (lang) {
       AppLanguage.telugu => '📊 దైనందిన ఆరోగ్య & ఆధ్యాత్మిక ప్రగతి నివేదికలు 📊',
-      AppLanguage.tanglish => '📊 Daily Wellness & Spiritual Growth Reports 📊',
+      AppLanguage.tanglish => '📊 Dainandina Aarogya & Adhyatmika Pragathi Vivaralu 📊',
       AppLanguage.malayalam => '📊 ദൈനംദിന ആരോഗ്യ & ആത്മീയ പുരോഗതി റിപ്പോർട്ടുകൾ 📊',
-      AppLanguage.manglish => '📊 Daily Wellness & Spiritual Growth Reports 📊',
+      AppLanguage.manglish => '📊 Divasari Aarogya & Athmeeya Purogathi Reportukal 📊',
       AppLanguage.english => '📊 Daily Wellness & Spiritual Growth Reports 📊',
     };
 
@@ -555,16 +555,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeDisplayName = switch (ageService.ageGroup) {
       AgeGroup.youth => switch (currentLang) {
           AppLanguage.telugu => '⚡ యువత & విద్యార్థి (< 22)',
-          AppLanguage.tanglish => '⚡ Youth & Student (< 22)',
+          AppLanguage.tanglish => '⚡ Yuvata & Vidyarthi (< 22)',
           AppLanguage.malayalam => '⚡ യുവാക്കൾ & വിദ്യാർത്ഥി (< 22)',
-          AppLanguage.manglish => '⚡ Youth & Student (< 22)',
+          AppLanguage.manglish => '⚡ Yuvakkalum Vidyarthiyum (< 22)',
           AppLanguage.english => '⚡ Youth & Explorer (< 22)',
         },
       AgeGroup.adult => switch (currentLang) {
           AppLanguage.telugu => '💼 ఎగ్జిక్యూటివ్ ప్రవాహం (22 - 45)',
-          AppLanguage.tanglish => '💼 Executive Flow (22 - 45)',
+          AppLanguage.tanglish => '💼 Vrutti Samatulya Pravaham (22 - 45)',
           AppLanguage.malayalam => '💼 എക്സിക്യൂട്ടീവ് ഫ്ലോ (22 - 45)',
-          AppLanguage.manglish => '💼 Executive Flow (22 - 45)',
+          AppLanguage.manglish => '💼 Thozhil Santhulana Pravaham (22 - 45)',
           AppLanguage.english => '💼 Executive Harmony (22 - 45)',
         },
       AgeGroup.senior => switch (currentLang) {
@@ -579,23 +579,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeTagline = switch (ageService.ageGroup) {
       AgeGroup.youth => switch (currentLang) {
           AppLanguage.telugu => 'సైబర్‌-గ్లో ఆరా, XP క్వెస్ట్‌లు & ఫోకస్ పాడ్స్ 🚀',
-          AppLanguage.tanglish => 'Cyber-Glow Aura, XP Quests & Focus Pods 🚀',
+          AppLanguage.tanglish => 'Nakshatra Shakti, Rojuwari Sadhana & Ekagrata 🚀',
           AppLanguage.malayalam => 'സൈബർ ഗ്ലോ പ്രഭാവലയം, XP ക്വസ്റ്റുകൾ & ഫോക്കസ് പോഡുകൾ 🚀',
-          AppLanguage.manglish => 'Cyber-Glow Aura, XP Quests & Focus Pods 🚀',
+          AppLanguage.manglish => 'Nakshathra Oorjjam, Divasari Sadhana & Shraddha 🚀',
           AppLanguage.english => 'Cyber-Glow Aura, Mind Quests & Focus Pods 🚀',
         },
       AgeGroup.adult => switch (currentLang) {
           AppLanguage.telugu => 'సర్కాడియన్ వేవ్ రిథమ్ & ఎగ్జిక్యూటివ్ సమతుల్యత ⚖️',
-          AppLanguage.tanglish => 'Circadian Wave Rhythm & Executive Balance ⚖️',
+          AppLanguage.tanglish => 'Dinacharya Tharangam & Vrutti-Jeevita Samatulya ⚖️',
           AppLanguage.malayalam => 'സർക്കാഡിയൻ വേവ് റിഥം & എക്സിക്യൂട്ടീവ് സന്തുലിതാവസ്ഥ ⚖️',
-          AppLanguage.manglish => 'Circadian Wave Rhythm & Executive Balance ⚖️',
+          AppLanguage.manglish => 'Dinacharya Tharangavum Thozhil Santhulanavum ⚖️',
           AppLanguage.english => 'Circadian Wave Dynamics & Peak Productivity Flow ⚖️',
         },
       AgeGroup.senior => switch (currentLang) {
           AppLanguage.telugu => '108 రుద్రాక్ష జపమాల, వేద శ్లోకాలు & ఆయుర్వేద చక్రం 📿',
-          AppLanguage.tanglish => '108 Rudraksha Japamala, Veda Slokas & Ayurveda Chakram 📿',
+          AppLanguage.tanglish => '108 Rudraksha Japamala, Veda Slokalu & Ayurveda Chakram 📿',
           AppLanguage.malayalam => '108 രുദ്രാക്ഷ ജപമാല, വേദ ശ്ലോകങ്ങൾ & ആയുർവേദ ചക്രം 📿',
-          AppLanguage.manglish => '108 Rudraksha Japamala, Veda Slokas & Ayurveda Chakram 📿',
+          AppLanguage.manglish => '108 Rudraksha Japamala, Veda Slokangal & Ayurveda Chakram 📿',
           AppLanguage.english => '108 Rudraksha Japa Mala, Sacred Slokas & Ayurvedic Wheel 📿',
         },
     };
@@ -603,108 +603,144 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeStyleDesc = switch (ageService.ageGroup) {
       AgeGroup.youth => switch (currentLang) {
           AppLanguage.telugu => 'కన్స్టెల్లేషన్ లేజర్ కణాలు & నియోన్ సైబర్ పల్స్',
-          AppLanguage.tanglish => 'Constellation laser particles & neon cyber pulse',
+          AppLanguage.tanglish => 'Nakshatra kirana kanalu & uthsaaha shakti tharangam',
           AppLanguage.malayalam => 'കോൺസ്റ്റലേഷൻ ലേസർ കണങ്ങളും നിയോൺ സൈബർ പൾസും',
-          AppLanguage.manglish => 'Constellation laser particles & neon cyber pulse',
+          AppLanguage.manglish => 'Nakshathra kirana kanangalum oorjja tharangangalum',
           AppLanguage.english => 'Constellation laser particles & neon cyber pulse',
         },
       AgeGroup.adult => switch (currentLang) {
           AppLanguage.telugu => 'హార్మోనిక్ సర్కాడియన్ వేవ్ & ఎగ్జిక్యూటివ్ రిథమ్',
-          AppLanguage.tanglish => 'Harmonic circadian wave & executive rhythm',
+          AppLanguage.tanglish => 'Samarasya dinacharya tharangam & ekagrata laya',
           AppLanguage.malayalam => 'ഹാർമോണിക് സർക്കാഡിയൻ വേവും എക്സിക്യൂട്ടീവ് റിഥവും',
-          AppLanguage.manglish => 'Harmonic circadian wave & executive rhythm',
+          AppLanguage.manglish => 'Samanvaya dinacharya tharangavum shraddha thalavum',
           AppLanguage.english => 'Harmonic circadian wave & biometric executive rhythm',
         },
       AgeGroup.senior => switch (currentLang) {
           AppLanguage.telugu => 'వికసించే బంగారు పద్మ ఆరా & వేద గంట మ్రోత',
-          AppLanguage.tanglish => 'Vikasinchay bangaru padma aura & veda ganta mrotha',
+          AppLanguage.tanglish => 'Vikasinche bangaru padma jyothi & veda ganta nadam',
           AppLanguage.malayalam => 'വിരിയുന്ന സുവർണ്ണ താമര പ്രഭാവലയവും വേദ മണിനാദവും',
-          AppLanguage.manglish => 'Viriyunna swarna thaamara auroyum veda maninadavum',
+          AppLanguage.manglish => 'Viriyunna swarna thaamara prabhayum veda maninadavum',
           AppLanguage.english => 'Blooming golden sacred lotus aura & temple bell chime',
         },
     };
 
-    return Stack(
-      children: [
-        AgeAdaptiveHeaderGraphic(ageGroup: ageService.ageGroup, height: 140),
-        Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(14),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 140),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: AgeAdaptiveHeaderGraphic(
+                ageGroup: ageService.ageGroup,
+                height: null,
+              ),
+            ),
+            // Subtle dark gradient scrim on the text side for crisp readability
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black.withValues(alpha: 0.42),
+                      Colors.black.withValues(alpha: 0.24),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(activeTheme.iconData, size: 14, color: Colors.white),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  themeDisplayName,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(activeTheme.iconData, size: 14, color: Colors.white),
-                          const SizedBox(width: 6),
-                          Text(
-                            themeDisplayName,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                      const SizedBox(width: 8),
+                      // Age group quick switcher chip
+                      PopupMenuButton<AgeGroup>(
+                        icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 18),
+                        tooltip: avaraTr('Change Age Graphics'),
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        onSelected: (group) => ageService.setAgeGroup(group),
+                        itemBuilder: (ctx) => [
+                          PopupMenuItem(
+                            value: AgeGroup.youth,
+                            child: Text(avaraTr('🎒 Youth Theme (< 22)')),
+                          ),
+                          PopupMenuItem(
+                            value: AgeGroup.adult,
+                            child: Text(avaraTr('💼 Achiever Theme (22 - 45)')),
+                          ),
+                          PopupMenuItem(
+                            value: AgeGroup.senior,
+                            child: Text(avaraTr('🌸 Grace & Serenity (45+)')),
                           ),
                         ],
                       ),
-                    ),
-                    // Age group quick switcher chip
-                    PopupMenuButton<AgeGroup>(
-                      icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 18),
-                      tooltip: 'Change Age Graphics',
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      onSelected: (group) => ageService.setAgeGroup(group),
-                      itemBuilder: (ctx) => [
-                        const PopupMenuItem(
-                          value: AgeGroup.youth,
-                          child: Text('🎒 Youth Theme (< 22)'),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        themeTagline,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
                         ),
-                        const PopupMenuItem(
-                          value: AgeGroup.adult,
-                          child: Text('💼 Achiever Theme (22 - 45)'),
-                        ),
-                        const PopupMenuItem(
-                          value: AgeGroup.senior,
-                          child: Text('🌸 Grace & Serenity (45+)'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      themeTagline,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Artistic Aura: $themeStyleDesc',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        color: Colors.white.withValues(alpha: 0.85),
+                      const SizedBox(height: 3),
+                      Text(
+                        avaraTrFmt('Artistic Aura: {desc}', {'desc': themeStyleDesc}),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -713,8 +749,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final lang = AppLanguageService.instance.currentLanguage;
     final factsLabel = switch (lang) {
       AppLanguage.telugu => '💡 వాస్తవాలు',
+      AppLanguage.tanglish => '💡 Vasthavalu',
       AppLanguage.malayalam => '💡 വസ്തുതകൾ',
-      _ => '💡 Facts',
+      AppLanguage.manglish => '💡 Vasthuthakal',
+      AppLanguage.english => '💡 Facts',
     };
 
     return Column(
@@ -780,22 +818,26 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                    decoration: BoxDecoration(
-                      color: activeTheme.primaryAccent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(activeTheme.iconData, size: 12, color: activeTheme.primaryAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          activeTheme.greetingBadge,
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: activeTheme.primaryAccent),
-                        ),
-                      ],
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: activeTheme.primaryAccent.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(activeTheme.iconData, size: 12, color: activeTheme.primaryAccent),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              activeTheme.greetingBadge,
+                              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: activeTheme.primaryAccent),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -833,7 +875,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       AppLanguage.telugu => '${widget.userName} గారు 🙏',
                       AppLanguage.tanglish => '${widget.userName} garu 🙏',
                       AppLanguage.malayalam => '${widget.userName} അവർകൾ 🙏',
-                      AppLanguage.manglish => '${widget.userName} ji 🙏',
+                      AppLanguage.manglish => '${widget.userName} avargal 🙏',
                       AppLanguage.english => '${widget.userName} ji 🙏',
                     },
                 },
@@ -1065,9 +1107,9 @@ class _HomeScreenState extends State<HomeScreen> {
         return _YouthPomodoroSheet(
           onCompleted: () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('⚡ +50 XP Awarded! Astral Focus Sprint Completed! 🚀'),
-                backgroundColor: Color(0xFF6C5CE7),
+              SnackBar(
+                content: Text(avaraTr('⚡ +50 XP Awarded! Astral Focus Sprint Completed! 🚀')),
+                backgroundColor: const Color(0xFF6C5CE7),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -1099,39 +1141,44 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: Color(0xFF00CEC9)),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.phonelink_erase_rounded, color: Color(0xFF55EFC4), size: 26),
-            SizedBox(width: 10),
-            Text('Dopamine Detox Pod', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            const Icon(Icons.phonelink_erase_rounded, color: Color(0xFF55EFC4), size: 26),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                avaraTr('Dopamine Detox Pod'),
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Reset your neurochemical dopamine baseline:',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+              avaraTr('Reset your neurochemical dopamine baseline:'),
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
-            SizedBox(height: 12),
-            Text('• 1 Hour Zero-Screen Deep Study or Walking', style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
-            Text('• No social media reels or notifications', style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
-            Text('• Replenishes prefrontal attention span by 40%', style: TextStyle(color: Color(0xFF55EFC4), fontSize: 13, fontWeight: FontWeight.bold, height: 1.4)),
+            const SizedBox(height: 12),
+            Text(avaraTr('• 1 Hour Zero-Screen Deep Study or Walking'), style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
+            Text(avaraTr('• No social media reels or notifications'), style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
+            Text(avaraTr('• Replenishes prefrontal attention span by 40%'), style: const TextStyle(color: Color(0xFF55EFC4), fontSize: 13, fontWeight: FontWeight.bold, height: 1.4)),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text(avaraTr('Cancel'), style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('⚡ +30 XP! 1-Hour Dopamine Detox Challenge Started!'),
-                  backgroundColor: Color(0xFF00CEC9),
+                SnackBar(
+                  content: Text(avaraTr('⚡ +30 XP! 1-Hour Dopamine Detox Challenge Started!')),
+                  backgroundColor: const Color(0xFF00CEC9),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -1141,7 +1188,7 @@ class _HomeScreenState extends State<HomeScreen> {
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: const Text('Start Detox (+30 XP)', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(avaraTr('Start Detox (+30 XP)'), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1179,10 +1226,13 @@ class _TappableAvatar extends StatelessWidget {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty);
+    final words = RegExp(r'[\p{L}\p{N}]+', unicode: true)
+        .allMatches(name.trim())
+        .map((m) => m.group(0)!)
+        .where((s) => s.isNotEmpty);
     final buffer = StringBuffer();
-    for (final part in parts.take(2)) {
-      buffer.write(part[0].toUpperCase());
+    for (final part in words.take(2)) {
+      buffer.write(String.fromCharCode(part.runes.first).toUpperCase());
     }
     final result = buffer.toString();
     return result.isEmpty ? '?' : result;
@@ -1256,19 +1306,23 @@ class _YouthPomodoroSheetState extends State<_YouthPomodoroSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.bolt_rounded, color: Color(0xFFFFEAA7), size: 24),
-                  SizedBox(width: 8),
-                  Text(
-                    '25m Cyber Focus Pod',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, color: Color(0xFFFFEAA7), size: 24),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '25m Cyber Focus Pod',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded, color: Colors.white54),
@@ -1321,8 +1375,10 @@ class _YouthPomodoroSheetState extends State<_YouthPomodoroSheet> {
           const SizedBox(height: 24),
 
           // Actions
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
             children: [
               OutlinedButton.icon(
                 onPressed: _resetTimer,
@@ -1438,19 +1494,23 @@ class _YouthBreathingSheetState extends State<_YouthBreathingSheet>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.air_rounded, color: Color(0xFF74B9FF), size: 24),
-                  SizedBox(width: 8),
-                  Text(
-                    '4-7-8 Cosmic Pranayama',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.air_rounded, color: Color(0xFF74B9FF), size: 24),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '4-7-8 Cosmic Pranayama',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded, color: Colors.white54),

@@ -340,7 +340,7 @@ class _GlossaryCardSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            child: const Text('Understand! Back to Chat', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(avaraTr('Understand! Back to Chat'), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -391,15 +391,16 @@ class _FullGlossarySheetState extends State<_FullGlossarySheet> {
             children: [
               const Icon(Icons.menu_book_rounded, color: AppColors.blue, size: 22),
               const SizedBox(width: 8),
-              const Text(
-                'Everyday Vedic Terms Glossary',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.deepNavy,
+              Expanded(
+                child: Text(
+                  avaraTr('Vedic Terms Glossary'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.deepNavy,
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () => Navigator.of(context).pop(),
@@ -409,7 +410,7 @@ class _FullGlossarySheetState extends State<_FullGlossarySheet> {
           const SizedBox(height: 10),
           TextField(
             decoration: InputDecoration(
-              hintText: 'Search any word (e.g. Lagna, Shani, Kendra)...',
+              hintText: avaraTr('Search any word (e.g. Lagna, Shani, Kendra)...'),
               prefixIcon: const Icon(Icons.search, size: 20),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               isDense: true,

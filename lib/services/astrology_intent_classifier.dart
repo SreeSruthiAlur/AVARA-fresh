@@ -1,4 +1,5 @@
 import 'package:avara_astrology_trial/services/birth_details_parser.dart';
+import 'package:avara_astrology_trial/services/language_validator.dart';
 
 /// The category of query detected by [AstrologyIntentClassifier].
 enum AstrologyIntentType {
@@ -27,6 +28,22 @@ class AstrologyIntentClassifier {
   static const String safetyResponse =
       'I am an astrology guide, not a medical professional. I cannot predict health conditions, diseases, lifespan, or mortality. Please consult a qualified doctor for any medical concerns.';
 
+  /// Returns the localized safety response for the given [mode].
+  static String getSafetyResponse(AvaraLanguageMode mode) {
+    switch (mode) {
+      case AvaraLanguageMode.telugu:
+        return 'నేను వేద జ్యోతిష మార్గదర్శిని మాత్రమే, వైద్య నిపుణుడిని కాదు. ఆరోగ్య సమస్యలు, వ్యాధులు లేదా ఆయుష్షు గురించి నేను అంచనా వేయలేను. దయచేసి అర్హత కలిగిన డాక్టర్‌ను సంప్రదించండి.';
+      case AvaraLanguageMode.tanglish:
+        return 'Nenu kevalam Veda Jyotisha margadarshini maatrame, vaidya nipunudni kaadhu. Aarogya samasyalu, vyadhulu leda aayushshu gurinchi nenu cheppalenu. Dayachesi saraina vaidhyudini (doctor ni) sampradinchandi.';
+      case AvaraLanguageMode.malayalam:
+        return 'ഞാൻ ഒരു ജ്യോതിഷ വഴികാട്ടിയാണ്, ഡോക്ടറല്ല. ആരോഗ്യപ്രശ്നങ്ങൾ, രോഗങ്ങൾ, ആയുസ്സ് എന്നിവയെക്കുറിച്ച് പ്രവചിക്കാൻ കഴിയില്ല. ദയവായി യോഗ്യനായ ഒരു ഡോക്ടറെ സമീപിക്കുക.';
+      case AvaraLanguageMode.manglish:
+        return 'Njan oru Jyothisha vazhikaatti mathramaanu, vaidyan (doctor) alla. Aarogya prashnangal, rogangal, aayussu ennivaye kurichu parayaan kazhiyilla. Dayavayi oru nalla doctore samipikkuka.';
+      case AvaraLanguageMode.english:
+        return safetyResponse;
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Safety Interceptor Patterns: Medical & Mortality
   // ---------------------------------------------------------------------------
@@ -39,7 +56,7 @@ class AstrologyIntentClassifier {
 
   /// Scans for Tanglish medical/mortality terms: chachipothana, chavu, vyadhi, rogan, etc.
   static final RegExp _tanglishMedicalMortalityPattern = RegExp(
-    r'\b(?:chachipothana|chachipotana|chachipotha|chachipothanu|chastana|chasta|chastanu|chavutana|chavu|chaavu|chanipothana|chanipotana|chanipotha|chanipothanu|maranam|marana|aayushu|ayushu|aayush|ayush|vyadhi|vyadhulu|roga|rogam|rogan|rogamu|rogalu|anarogyam|mandulu|chikitsa|treatment|doctor|operation)\b',
+    r'\b(?:chachipothana|chachipotana|chachipotha|chachipothanu|chastana|chasta|chastanu|chavutana|chavu|chaavu|chanipothana|chanipotana|chanipotha|chanipothanu|maranam|marana|marikkumo|marikkum|aayushu|ayushu|aayush|ayush|aayussu|vyadhi|vyadhulu|roga|rogam|rogan|rogamu|rogalu|rogangal|asugham|ashupathri|anarogyam|mandulu|chikitsa|treatment|doctor|operation)\b',
     caseSensitive: false,
   );
 
@@ -152,9 +169,31 @@ class AstrologyIntentClassifier {
   // Patterns for Personal Pronouns & Self-References
   // ---------------------------------------------------------------------------
   static final RegExp _personalPronounPattern = RegExp(
-    r'\b(?:my|mine|me|myself|i|am\s+i|will\s+i|can\s+i|should\s+i|naa|naaku|naku|nenu|naadi|maaku)\b',
+    r'\b(?:my|mine|me|myself|i|am\s+i|will\s+i|can\s+i|should\s+i|naa|naaku|naku|nenu|naadi|maaku|ente|enikku|njan|ningalude|ningalkku)\b',
     caseSensitive: false,
   );
+
+  static bool _hasMalayalamPersonalPronoun(String text) {
+    return text.contains('എന്റെ') ||
+        text.contains('എനിക്ക്') ||
+        text.contains('ഞാൻ') ||
+        text.contains('എന്നെ') ||
+        text.contains('നമ്മുടെ');
+  }
+
+  static bool _hasMalayalamAstrologyDomain(String text) {
+    return text.contains('ജാതകം') ||
+        text.contains('കുണ്ഡലി') ||
+        text.contains('രാശി') ||
+        text.contains('നക്ഷത്രം') ||
+        text.contains('ലഗ്നം') ||
+        text.contains('ഗ്രഹ') ||
+        text.contains('ദശ') ||
+        text.contains('മഹാദശ') ||
+        text.contains('വിവാഹം') ||
+        text.contains('തൊഴിൽ') ||
+        text.contains('ഭാവി');
+  }
 
   static bool _hasTeluguPersonalPronoun(String text) {
     return text.contains('నా') ||
@@ -259,9 +298,29 @@ class AstrologyIntentClassifier {
       return AstrologyIntentType.personalAstrology;
     }
 
-    // Telugu/Tanglish phrases without explicit pronoun like "jathakam cheppandi", "kundali chudandi"
-    if (RegExp(r'\b(?:jathakam|kundali|raasi|rashi|nakshatram)\b', caseSensitive: false).hasMatch(clean) &&
-        (clean.contains('నా') || clean.contains('naa') || clean.contains('naaku') || clean.contains('cheppu') || clean.contains('cheppandi'))) {
+    // Malayalam script personal astrology checks
+    if (_hasMalayalamAstrologyDomain(clean)) {
+      if (_hasMalayalamPersonalPronoun(clean) ||
+          clean.contains('പറയൂ') ||
+          clean.contains('പറയാമോ') ||
+          clean.contains('നോക്കൂ') ||
+          clean.contains('എന്താണ്') ||
+          clean.contains('എപ്പോൾ')) {
+        return AstrologyIntentType.personalAstrology;
+      }
+    }
+
+    // Telugu/Tanglish/Malayalam/Manglish phrases without explicit pronoun
+    if (RegExp(r'\b(?:jathakam|kundali|raasi|rashi|nakshatram|nakshathram|vivaham|kalyanam)\b', caseSensitive: false).hasMatch(clean) &&
+        (clean.contains('నా') ||
+            clean.contains('naa') ||
+            clean.contains('naaku') ||
+            clean.contains('cheppu') ||
+            clean.contains('cheppandi') ||
+            clean.contains('ente') ||
+            clean.contains('enikku') ||
+            clean.contains('parayoo') ||
+            clean.contains('parayumo'))) {
       return AstrologyIntentType.personalAstrology;
     }
 
