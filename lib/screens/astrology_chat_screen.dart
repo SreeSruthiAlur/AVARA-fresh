@@ -466,34 +466,35 @@ class _AstrologyChatScreenState extends State<AstrologyChatScreen>
         children: [
           const _AvaraOrb(size: 36),
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('astrology_chat_title'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.deepNavy,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('astrology_chat_title'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.deepNavy,
+                  ),
                 ),
-              ),
-              Text(
-                tr('astrology_chat_subtitle'),
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.secondaryText,
+                Text(
+                  tr('astrology_chat_subtitle'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.secondaryText,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.menu_book_rounded, color: AppColors.deepNavy, size: 20),
-          tooltip: avaraTr('Vedic Terms Glossary'),
-          onPressed: () => KeywordGlossaryModal.showFullGlossary(context),
-        ),
         IconButton(
           icon: const Icon(Icons.lightbulb_outline_rounded, color: AppColors.blue, size: 20),
           tooltip: avaraTr('Scientific Facts'),
