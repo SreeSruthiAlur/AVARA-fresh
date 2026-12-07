@@ -7,7 +7,7 @@
          and presentation routing to http://127.0.0.1:8000 / http://10.0.2.2:8000.
          Remove android:usesCleartextTraffic="true" for external production APK builds to enforce strict HTTPS. -->
     <application
-        android:label="avara_astrology_trial"
+        android:label="AVARA"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
